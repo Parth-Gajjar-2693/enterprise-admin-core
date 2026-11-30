@@ -26,6 +26,7 @@ import {
   FolderOpen,
   FileText,
   Lock,
+  Database,
 } from "lucide-react";
 import { AdminLayout } from "@/layouts/AdminLayout";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -94,6 +95,7 @@ import {
   ResponsiveContainer,
   SplitLayout,
 } from "@/components/layout";
+import { StateManagementShowcase } from "@/components/showcase/StateManagementShowcase";
 
 interface UserRecord {
   id: string;
@@ -169,7 +171,7 @@ const FILTER_FIELDS: FilterField[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("feedback-status");
+  const [activeTab, setActiveTab] = useState("state-management");
   const [tableData, setTableData] = useState<UserRecord[]>(MOCK_USERS);
   const [isLoading] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
@@ -468,6 +470,12 @@ export default function App() {
               label: "Navigation & Layout",
               icon: Layers,
               badge: 9,
+            },
+            {
+              id: "state-management",
+              label: "State & Data Handling",
+              icon: Database,
+              badge: 11,
             },
           ]}
           value={activeTab}
@@ -1806,6 +1814,11 @@ export default function App() {
             </WidgetCard>
           </div>
         )}
+
+        {/* ====================================================================
+            TAB 7: STATE MANAGEMENT & DATA HANDLING
+            ==================================================================== */}
+        {activeTab === "state-management" && <StateManagementShowcase />}
       </PageShell>
     </AdminLayout>
   );

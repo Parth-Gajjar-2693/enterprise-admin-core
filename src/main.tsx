@@ -1,5 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Provider } from 'react-redux';
+import { store } from './store';
 import './index.css';
 import { ThemeProvider } from './theme';
 import { Toaster } from './components/feedback/Toast';
@@ -7,9 +9,11 @@ import App from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <Toaster />
-      <App />
-    </ThemeProvider>
+    <Provider store={store}>
+      <ThemeProvider>
+        <Toaster />
+        <App />
+      </ThemeProvider>
+    </Provider>
   </StrictMode>
 );
