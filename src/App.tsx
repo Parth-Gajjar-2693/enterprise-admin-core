@@ -98,6 +98,7 @@ import {
 } from "@/components/layout";
 import { StateManagementShowcase } from "@/components/showcase/StateManagementShowcase";
 import { ApiIntegrationShowcase } from "@/components/showcase/ApiIntegrationShowcase";
+import { AuthShowcase } from "@/components/showcase/AuthShowcase";
 
 interface UserRecord {
   id: string;
@@ -173,7 +174,7 @@ const FILTER_FIELDS: FilterField[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("api-integration");
+  const [activeTab, setActiveTab] = useState("auth");
   const [tableData, setTableData] = useState<UserRecord[]>(MOCK_USERS);
   const [isLoading] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
@@ -484,6 +485,12 @@ export default function App() {
               label: "API Integration Standards",
               icon: Globe,
               badge: 15,
+            },
+            {
+              id: "auth",
+              label: "Authentication",
+              icon: KeyRound,
+              badge: 11,
             },
           ]}
           value={activeTab}
@@ -1832,6 +1839,11 @@ export default function App() {
             TAB 8: API INTEGRATION STANDARDS
             ==================================================================== */}
         {activeTab === "api-integration" && <ApiIntegrationShowcase />}
+
+        {/* ====================================================================
+            TAB 9: AUTHENTICATION
+            ==================================================================== */}
+        {activeTab === "auth" && <AuthShowcase />}
       </PageShell>
     </AdminLayout>
   );
