@@ -99,6 +99,7 @@ import {
 import { StateManagementShowcase } from "@/components/showcase/StateManagementShowcase";
 import { ApiIntegrationShowcase } from "@/components/showcase/ApiIntegrationShowcase";
 import { AuthShowcase } from "@/components/showcase/AuthShowcase";
+import { AuthorizationShowcase } from "@/components/showcase/AuthorizationShowcase";
 
 interface UserRecord {
   id: string;
@@ -491,6 +492,12 @@ export default function App() {
               label: "Authentication",
               icon: KeyRound,
               badge: 11,
+            },
+            {
+              id: "authorization",
+              label: "Authorization",
+              icon: ShieldAlert,
+              badge: 10,
             },
           ]}
           value={activeTab}
@@ -1844,6 +1851,11 @@ export default function App() {
             TAB 9: AUTHENTICATION
             ==================================================================== */}
         {activeTab === "auth" && <AuthShowcase />}
+
+        {/* ====================================================================
+            TAB 10: AUTHORIZATION
+            ==================================================================== */}
+        {activeTab === "authorization" && <AuthorizationShowcase />}
       </PageShell>
     </AdminLayout>
   );
