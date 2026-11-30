@@ -27,6 +27,7 @@ import {
   FileText,
   Lock,
   Database,
+  Globe,
 } from "lucide-react";
 import { AdminLayout } from "@/layouts/AdminLayout";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -96,6 +97,7 @@ import {
   SplitLayout,
 } from "@/components/layout";
 import { StateManagementShowcase } from "@/components/showcase/StateManagementShowcase";
+import { ApiIntegrationShowcase } from "@/components/showcase/ApiIntegrationShowcase";
 
 interface UserRecord {
   id: string;
@@ -171,7 +173,7 @@ const FILTER_FIELDS: FilterField[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("state-management");
+  const [activeTab, setActiveTab] = useState("api-integration");
   const [tableData, setTableData] = useState<UserRecord[]>(MOCK_USERS);
   const [isLoading] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
@@ -476,6 +478,12 @@ export default function App() {
               label: "State & Data Handling",
               icon: Database,
               badge: 11,
+            },
+            {
+              id: "api-integration",
+              label: "API Integration Standards",
+              icon: Globe,
+              badge: 15,
             },
           ]}
           value={activeTab}
@@ -1819,6 +1827,11 @@ export default function App() {
             TAB 7: STATE MANAGEMENT & DATA HANDLING
             ==================================================================== */}
         {activeTab === "state-management" && <StateManagementShowcase />}
+
+        {/* ====================================================================
+            TAB 8: API INTEGRATION STANDARDS
+            ==================================================================== */}
+        {activeTab === "api-integration" && <ApiIntegrationShowcase />}
       </PageShell>
     </AdminLayout>
   );
