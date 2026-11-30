@@ -1,1 +1,9 @@
-export { cn } from "cn"
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+/**
+ * Standard utility to conditionally combine Tailwind CSS classes safely with twMerge.
+ */
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
+}
