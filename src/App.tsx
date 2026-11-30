@@ -1,309 +1,462 @@
 import { useState } from 'react';
 import {
-  TrendingUp,
   Users,
   ShieldCheck,
-  DollarSign,
+  Building2,
   Download,
   Plus,
   RefreshCw,
-  Search,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
-  XCircle,
-  FolderOpen,
+  Mail,
+  Trash2,
+  Lock,
+  LayoutGrid,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { PageShell } from '@/components/shared/PageShell';
-import { StatCard } from '@/components/data-display/StatCard';
-import { WidgetCard } from '@/components/data-display/WidgetCard';
-import { EmptyState } from '@/components/feedback/EmptyState';
-import { Spinner } from '@/components/feedback/Spinner';
-import { CardSkeleton, TableSkeleton } from '@/components/feedback/LoadingSkeleton';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { AppTabs } from '@/components/navigation/AppTabs';
+import { AppTooltip } from '@/components/shared/AppTooltip';
+import {
+  DataTable,
+  StatusBadge,
+  Avatar,
+  TableActions,
+  StatCard,
+  WidgetCard,
+} from '@/components/data-display';
+import type { DataTableColumn } from '@/components/data-display';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { useTheme } from '@/theme';
-import { tokens } from '@/theme/tokens';
+import type { FilterField } from '@/components/data-display/AdvancedFilters';
+
+interface UserRecord {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  department: string;
+  status: 'active' | 'approved' | 'pending' | 'inactive' | 'suspended';
+  presence: 'online' | 'offline' | 'busy' | 'away';
+  joinedDate: string;
+  avatarUrl?: string;
+}
+
+const MOCK_USERS: UserRecord[] = [
+  {
+    id: 'USR-001',
+    name: 'Sarah Connor',
+    email: 'sarah.connor@cyberdyne.com',
+    role: 'Platform Architect',
+    department: 'Engineering',
+    status: 'active',
+    presence: 'online',
+    joinedDate: '2025-01-15',
+    avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=face',
+  },
+  {
+    id: 'USR-002',
+    name: 'Alex Murphy',
+    email: 'alex.murphy@omnicorp.com',
+    role: 'Security Lead',
+    department: 'DevSecOps',
+    status: 'active',
+    presence: 'busy',
+    joinedDate: '2025-02-01',
+  },
+  {
+    id: 'USR-003',
+    name: 'Ellen Ripley',
+    email: 'ripley@weyland-yutani.com',
+    role: 'Operations Director',
+    department: 'Operations',
+    status: 'active',
+    presence: 'away',
+    joinedDate: '2025-02-14',
+    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face',
+  },
+  {
+    id: 'USR-004',
+    name: 'Rick Deckard',
+    email: 'deckard@tyrell.corp',
+    role: 'Compliance Officer',
+    department: 'Legal',
+    status: 'pending',
+    presence: 'offline',
+    joinedDate: '2025-03-01',
+  },
+  {
+    id: 'USR-005',
+    name: 'Dana Scully',
+    email: 'scully@fbi-gov.org',
+    role: 'Data Scientist',
+    department: 'Analytics',
+    status: 'approved',
+    presence: 'online',
+    joinedDate: '2025-03-10',
+    avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&h=100&fit=crop&crop=face',
+  },
+  {
+    id: 'USR-006',
+    name: 'Fox Mulder',
+    email: 'mulder@fbi-gov.org',
+    role: 'Field Analyst',
+    department: 'Analytics',
+    status: 'suspended',
+    presence: 'offline',
+    joinedDate: '2025-03-12',
+  },
+  {
+    id: 'USR-007',
+    name: 'Miles Dyson',
+    email: 'dyson@cyberdyne.com',
+    role: 'Systems Engineer',
+    department: 'Engineering',
+    status: 'active',
+    presence: 'online',
+    joinedDate: '2025-03-20',
+  },
+  {
+    id: 'USR-008',
+    name: 'Clarice Starling',
+    email: 'clarice@academy.gov',
+    role: 'Risk Specialist',
+    department: 'Legal',
+    status: 'inactive',
+    presence: 'offline',
+    joinedDate: '2025-04-05',
+  },
+];
+
+const FILTER_FIELDS: FilterField[] = [
+  {
+    id: 'status',
+    label: 'Status',
+    type: 'select',
+    placeholder: 'All Statuses',
+    options: [
+      { label: 'Active', value: 'active' },
+      { label: 'Pending', value: 'pending' },
+      { label: 'Inactive', value: 'inactive' },
+      { label: 'Suspended', value: 'suspended' },
+    ],
+  },
+  {
+    id: 'department',
+    label: 'Department',
+    type: 'select',
+    placeholder: 'All Departments',
+    options: [
+      { label: 'Engineering', value: 'Engineering' },
+      { label: 'DevSecOps', value: 'DevSecOps' },
+      { label: 'Operations', value: 'Operations' },
+      { label: 'Analytics', value: 'Analytics' },
+      { label: 'Legal', value: 'Legal' },
+    ],
+  },
+];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'components' | 'tokens' | 'states'>('overview');
-  const [showLoading, setShowLoading] = useState(false);
-  const { brand, mode, density, radius, setRadius } = useTheme();
+  const [activeTab, setActiveTab] = useState('data-table');
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  const [tableData, setTableData] = useState<UserRecord[]>(MOCK_USERS);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  const [notification, setNotification] = useState<string | null>(null);
+
+  const showNotification = (msg: string) => {
+    setNotification(msg);
+    setTimeout(() => setNotification(null), 3000);
+  };
+
+  // Filter data according to advanced filters
+  const filteredUsers = tableData.filter((user) => {
+    if (filterValues.status && user.status !== filterValues.status) return false;
+    if (filterValues.department && user.department !== filterValues.department) return false;
+    return true;
+  });
+
+  const columns: DataTableColumn<UserRecord>[] = [
+    {
+      id: 'user',
+      header: 'Member / Identity',
+      sortable: true,
+      canHide: false,
+      cell: ({ row }) => (
+        <div className="flex items-center gap-3">
+          <Avatar
+            src={row.avatarUrl}
+            name={row.name}
+            presence={row.presence}
+            size="sm"
+          />
+          <div className="flex flex-col">
+            <span className="font-medium text-foreground">{row.name}</span>
+            <span className="text-[11px] text-muted-foreground">{row.email}</span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: 'role',
+      header: 'Assigned Role',
+      accessorKey: 'role',
+      sortable: true,
+      cell: ({ row }) => (
+        <span className="font-medium text-foreground">{row.role}</span>
+      ),
+    },
+    {
+      id: 'department',
+      header: 'Department',
+      accessorKey: 'department',
+      sortable: true,
+      cell: ({ row }) => (
+        <Badge variant="outline" className="border-border/80 font-normal">
+          {row.department}
+        </Badge>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      accessorKey: 'status',
+      sortable: true,
+      cell: ({ row }) => <StatusBadge status={row.status} size="sm" />,
+    },
+    {
+      id: 'joinedDate',
+      header: 'Member Since',
+      accessorKey: 'joinedDate',
+      sortable: true,
+      cell: ({ row }) => (
+        <span className="text-muted-foreground font-mono text-[11px]">
+          {row.joinedDate}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Actions',
+      canHide: false,
+      headerClassName: 'text-right',
+      className: 'text-right',
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <TableActions
+            onView={() => showNotification(`Viewing profile: ${row.name}`)}
+            onEdit={() => showNotification(`Editing user: ${row.name}`)}
+            onDelete={() => {
+              setTableData((prev) => prev.filter((u) => u.id !== row.id));
+              showNotification(`Removed: ${row.name}`);
+            }}
+          />
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <AdminLayout activeNavId={activeTab === 'overview' ? 'dashboard' : 'analytics'}>
+    <AdminLayout activeNavId="users">
       <PageShell maxWidth="xl">
+        {/* Navigation Breadcrumbs */}
+        <Breadcrumbs
+          items={[
+            { label: 'Administration', href: '#' },
+            { label: 'Directory', href: '#' },
+            { label: 'Data Display & Listing', href: '#' },
+          ]}
+        />
+
         {/* Standard Page Header */}
         <PageHeader
-          title="UI/UX Design System"
-          description="Enterprise Admin Core foundational design tokens, theme engine, and reusable primitives."
+          title="Data Display & Listing Components"
+          description="Modular data table, debounced search, advanced filters, pagination, avatars, status badges, and row-level actions."
           badge={
-            <Badge variant="outline" className="border-primary/30 text-primary font-medium">
-              v1.0.0 Ready
+            <Badge variant="outline" className="border-primary/40 text-primary font-medium">
+              Common UI
             </Badge>
           }
           actions={
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowLoading(!showLoading)}
-                className="gap-1.5"
-              >
-                <RefreshCw className={`size-3.5 ${showLoading ? 'animate-spin' : ''}`} />
-                {showLoading ? 'Hide Skeleton' : 'Toggle Skeleton'}
-              </Button>
-              <Button size="sm" className="gap-1.5">
-                <Download className="size-3.5" />
-                Export Theme Config
+              <AppTooltip content="Toggle asynchronous fetching simulation">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setIsLoading(true);
+                    setTimeout(() => setIsLoading(false), 800);
+                  }}
+                  className="gap-1.5"
+                >
+                  <RefreshCw className={`size-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                  <span>Simulate Fetch</span>
+                </Button>
+              </AppTooltip>
+
+              <Button size="sm" className="gap-1.5" onClick={() => showNotification('Opening user creation modal')}>
+                <Plus className="size-3.5" />
+                <span>New Record</span>
               </Button>
             </div>
           }
         />
 
-        {/* Tab Navigation Navigation */}
-        <div className="flex border-b border-border">
-          <nav className="flex space-x-6" aria-label="Tabs">
-            {[
-              { id: 'overview', label: 'Executive Dashboard' },
-              { id: 'components', label: 'Component Variants & States' },
-              { id: 'tokens', label: 'Design Tokens & Theme Config' },
-              { id: 'states', label: 'Empty & Feedback States' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`border-b-2 py-3 text-sm font-medium transition-all ${
-                  activeTab === tab.id
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        {/* Global Toast Notification */}
+        {notification && (
+          <div className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs text-primary font-medium shadow-xs animate-in fade-in-0 slide-in-from-top-1">
+            {notification}
+          </div>
+        )}
+
+        {/* Tabs for Component Section Navigation */}
+        <AppTabs
+          tabs={[
+            { id: 'data-table', label: 'DataTable & Actions', icon: FileSpreadsheet, badge: filteredUsers.length },
+            { id: 'badges-avatars', label: 'Status Badges & Avatars', icon: Users },
+            { id: 'breadcrumbs-tooltips', label: 'Breadcrumbs & Tooltips', icon: LayoutGrid },
+          ]}
+          value={activeTab}
+          onChange={setActiveTab}
+        />
 
         {/* ====================================================================
-            TAB 1: EXECUTIVE DASHBOARD DESIGN
+            TAB 1: COMPLETE ENTERPRISE DATA TABLE
             ==================================================================== */}
-        {activeTab === 'overview' && (
+        {activeTab === 'data-table' && (
           <div className="space-y-6">
-            {/* Metric KPI Cards */}
+            {/* Quick KPI Overview */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard
-                title="Total Revenue"
-                value="$128,450.00"
-                change={{ value: '+14.2%', trend: 'up', label: 'vs last quarter' }}
-                icon={DollarSign}
-              />
-              <StatCard
-                title="Active Users"
-                value="24,582"
-                change={{ value: '+8.1%', trend: 'up', label: 'monthly active' }}
+                title="Total Directory Records"
+                value={tableData.length}
+                change={{ value: '+4 added', trend: 'up', label: 'this month' }}
                 icon={Users}
               />
               <StatCard
-                title="System Health"
-                value="99.98%"
-                change={{ value: 'Optimal', trend: 'neutral', label: '30-day uptime' }}
+                title="Active Accounts"
+                value={tableData.filter((u) => u.status === 'active').length}
+                change={{ value: '87.5%', trend: 'up', label: 'health ratio' }}
                 icon={ShieldCheck}
               />
               <StatCard
-                title="Open Incidents"
-                value="3"
-                change={{ value: '-25%', trend: 'down', label: 'resolved this week' }}
-                icon={TrendingUp}
+                title="Pending Verification"
+                value={tableData.filter((u) => u.status === 'pending').length}
+                change={{ value: 'Awaiting', trend: 'neutral', label: 'approval queue' }}
+                icon={Lock}
+              />
+              <StatCard
+                title="Engineering Ratio"
+                value="37.5%"
+                change={{ value: 'Stable', trend: 'neutral', label: 'dept density' }}
+                icon={Building2}
               />
             </div>
 
-            {/* Dashboard Widgets Grid */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <WidgetCard
-                title="System Performance & Density"
-                subtitle={`Current Density: ${density} | Active Brand: ${brand}`}
-                className="lg:col-span-2"
-                action={
-                  <Button variant="ghost" size="xs">
-                    View Details
+            {/* Enterprise DataTable Component */}
+            <DataTable
+              data={filteredUsers}
+              columns={columns}
+              isLoading={isLoading}
+              enableRowSelection
+              onSelectionChange={(_rows, ids) => setSelectedUserIds(ids)}
+              searchPlaceholder="Search by name, role, email..."
+              filters={FILTER_FIELDS}
+              filterValues={filterValues}
+              onFilterChange={(field, val) => setFilterValues((prev) => ({ ...prev, [field]: val }))}
+              onFilterReset={() => setFilterValues({})}
+              bulkActions={[
+                {
+                  id: 'email',
+                  label: 'Send Email',
+                  icon: Mail,
+                  onClick: () => showNotification(`Sending email to ${selectedUserIds.length} users`),
+                },
+                {
+                  id: 'export',
+                  label: 'Export Records',
+                  icon: Download,
+                  onClick: () => showNotification(`Exporting ${selectedUserIds.length} records`),
+                },
+                {
+                  id: 'delete',
+                  label: 'Delete Selected',
+                  icon: Trash2,
+                  variant: 'destructive',
+                  onClick: () => {
+                    setTableData((prev) => prev.filter((u) => !selectedUserIds.includes(u.id)));
+                    showNotification(`Deleted ${selectedUserIds.length} records`);
+                    setSelectedUserIds([]);
+                  },
+                },
+              ]}
+              toolbarRightSlot={
+                <AppTooltip content="Export filtered dataset to CSV">
+                  <Button variant="outline" size="sm" className="gap-1.5 h-9" onClick={() => showNotification('Dataset exported to CSV')}>
+                    <Download className="size-3.5" />
+                    <span className="hidden sm:inline">Export</span>
                   </Button>
-                }
-              >
-                {showLoading ? (
-                  <TableSkeleton rows={4} />
-                ) : (
-                  <div className="space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      This core is architected to scale seamlessly between data-dense enterprise applications
-                      (ERP / HRMS) and visually spacious interfaces (CMS / CRM). Toggle density in the header bar
-                      to observe dynamic layout compaction.
-                    </p>
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-lg border border-border bg-muted/30 p-3">
-                        <span className="text-xs text-muted-foreground">Active Mode</span>
-                        <p className="mt-1 font-semibold text-sm capitalize">{mode}</p>
-                      </div>
-                      <div className="rounded-lg border border-border bg-muted/30 p-3">
-                        <span className="text-xs text-muted-foreground">Corner Radius</span>
-                        <p className="mt-1 font-semibold text-sm">{radius} rem ({Math.round(radius * 16)}px)</p>
-                      </div>
-                      <div className="rounded-lg border border-border bg-muted/30 p-3">
-                        <span className="text-xs text-muted-foreground">Brand Engine</span>
-                        <p className="mt-1 font-semibold text-sm capitalize">{tokens.colors.brand[brand].name}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </WidgetCard>
-
-              {/* Status / Quick Actions */}
-              <WidgetCard title="Semantic Status Indicators" subtitle="Accessible feedback palettes">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-lg border border-success/30 bg-success/10 p-3 text-xs">
-                    <div className="flex items-center gap-2 text-success font-medium">
-                      <CheckCircle2 className="size-4" />
-                      <span>Operational / Success</span>
-                    </div>
-                    <Badge variant="outline" className="border-success/40 text-success bg-background/50">200 OK</Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs">
-                    <div className="flex items-center gap-2 text-warning-foreground font-medium">
-                      <AlertTriangle className="size-4" />
-                      <span>Warning / Threshold Alert</span>
-                    </div>
-                    <Badge variant="outline" className="border-warning/40 text-warning-foreground bg-background/50">85% Used</Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-lg border border-info/30 bg-info/10 p-3 text-xs">
-                    <div className="flex items-center gap-2 text-info font-medium">
-                      <Info className="size-4" />
-                      <span>Information / Notice</span>
-                    </div>
-                    <Badge variant="outline" className="border-info/40 text-info bg-background/50">Notice</Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs">
-                    <div className="flex items-center gap-2 text-destructive font-medium">
-                      <XCircle className="size-4" />
-                      <span>Destructive / Critical</span>
-                    </div>
-                    <Badge variant="outline" className="border-destructive/40 text-destructive bg-background/50">Error 500</Badge>
-                  </div>
-                </div>
-              </WidgetCard>
-            </div>
+                </AppTooltip>
+              }
+            />
           </div>
         )}
 
         {/* ====================================================================
-            TAB 2: COMPONENT VARIANTS & ACCESSIBILITY
+            TAB 2: STATUS BADGES & AVATARS
             ==================================================================== */}
-        {activeTab === 'components' && (
-          <div className="space-y-6">
-            <WidgetCard title="Standardized Button Variants" subtitle="Consistent interactive states and sizing">
-              <div className="space-y-5">
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Variants</h4>
-                  <div className="flex flex-wrap gap-2.5">
-                    <Button variant="default">Primary Default</Button>
-                    <Button variant="secondary">Secondary</Button>
-                    <Button variant="outline">Outline</Button>
-                    <Button variant="ghost">Ghost</Button>
-                    <Button variant="destructive">Destructive</Button>
-                    <Button variant="link">Link Style</Button>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Sizes</h4>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <Button size="xs">Size XS</Button>
-                    <Button size="sm">Size SM</Button>
-                    <Button size="default">Size Default</Button>
-                    <Button size="lg">Size LG</Button>
-                    <Button size="icon" aria-label="Search"><Search className="size-4" /></Button>
-                  </div>
-                </div>
-
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">States</h4>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <Button disabled>Disabled State</Button>
-                    <Button className="gap-2">
-                      <Spinner size="xs" />
-                      <span>Loading Action</span>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </WidgetCard>
-
-            <WidgetCard title="Badge & Chip Tokens" subtitle="Entity labeling and meta status tags">
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="default">Default Badge</Badge>
-                <Badge variant="secondary">Secondary Badge</Badge>
-                <Badge variant="outline">Outline Badge</Badge>
-                <Badge variant="destructive">Destructive Badge</Badge>
-              </div>
-            </WidgetCard>
-          </div>
-        )}
-
-        {/* ====================================================================
-            TAB 3: DESIGN TOKENS & DYNAMIC CUSTOMIZATION
-            ==================================================================== */}
-        {activeTab === 'tokens' && (
-          <div className="space-y-6">
-            <WidgetCard title="Interactive Radius Customizer" subtitle="Modify global corner curvature live">
-              <div className="space-y-4 max-w-md">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">Curvature:</span>
-                  <span className="font-mono text-xs">{radius}rem (~{Math.round(radius * 16)}px)</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="1.25"
-                  step="0.125"
-                  value={radius}
-                  onChange={(e) => setRadius(parseFloat(e.target.value))}
-                  className="w-full accent-primary"
-                  aria-label="Adjust border radius"
-                />
-                <div className="flex gap-2">
-                  <Button size="xs" variant="outline" onClick={() => setRadius(0)}>Square (0px)</Button>
-                  <Button size="xs" variant="outline" onClick={() => setRadius(0.375)}>Subtle (6px)</Button>
-                  <Button size="xs" variant="outline" onClick={() => setRadius(0.625)}>Modern (10px)</Button>
-                  <Button size="xs" variant="outline" onClick={() => setRadius(1)}>Rounded (16px)</Button>
-                </div>
-              </div>
-            </WidgetCard>
-
-            <WidgetCard title="Typography Scale Hierarchy" subtitle="Standardized font scale via Geist Variable">
+        {activeTab === 'badges-avatars' && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <WidgetCard title="Standardized Status Badges" subtitle="Accessible semantic status indicators with pulse dots">
               <div className="space-y-4">
-                <div className="border-b border-border/40 pb-2">
-                  <span className="text-xs font-mono text-muted-foreground">3xl (30px) - Page Titles</span>
-                  <h1 className="text-3xl font-bold tracking-tight">Enterprise Admin Architecture</h1>
-                </div>
-                <div className="border-b border-border/40 pb-2">
-                  <span className="text-xs font-mono text-muted-foreground">2xl (24px) - Section Headings</span>
-                  <h2 className="text-2xl font-semibold tracking-tight">Multi-Tenant Management Platform</h2>
-                </div>
-                <div className="border-b border-border/40 pb-2">
-                  <span className="text-xs font-mono text-muted-foreground">lg (18px) - Card & Widget Titles</span>
-                  <h3 className="text-lg font-medium">Analytics & Performance Metrics</h3>
-                </div>
                 <div>
-                  <span className="text-xs font-mono text-muted-foreground">base (16px) - Body Text</span>
-                  <p className="text-base text-muted-foreground">
-                    Designed for optimal legibility across desktop, tablet, and mobile views with accessible contrast compliance.
-                  </p>
+                  <span className="text-xs text-muted-foreground uppercase font-semibold">Standard Variants (MD)</span>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <StatusBadge status="active" />
+                    <StatusBadge status="approved" />
+                    <StatusBadge status="pending" />
+                    <StatusBadge status="inactive" />
+                    <StatusBadge status="draft" />
+                    <StatusBadge status="suspended" />
+                    <StatusBadge status="rejected" />
+                    <StatusBadge status="archived" />
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-xs text-muted-foreground uppercase font-semibold">Compact Variants (SM)</span>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <StatusBadge status="active" size="sm" />
+                    <StatusBadge status="pending" size="sm" />
+                    <StatusBadge status="inactive" size="sm" />
+                    <StatusBadge status="suspended" size="sm" />
+                  </div>
+                </div>
+              </div>
+            </WidgetCard>
+
+            <WidgetCard title="Avatar Component" subtitle="Image fallbacks, sizes, and presence status indicators">
+              <div className="space-y-4">
+                <div>
+                  <span className="text-xs text-muted-foreground uppercase font-semibold">Presence Indicators</span>
+                  <div className="mt-2.5 flex items-center gap-3">
+                    <Avatar name="Sarah Connor" presence="online" size="md" />
+                    <Avatar name="Alex Murphy" presence="busy" size="md" />
+                    <Avatar name="Ellen Ripley" presence="away" size="md" />
+                    <Avatar name="Rick Deckard" presence="offline" size="md" />
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-xs text-muted-foreground uppercase font-semibold">Size Scale</span>
+                  <div className="mt-2.5 flex items-center gap-3">
+                    <Avatar name="XS" size="xs" />
+                    <Avatar name="SM" size="sm" />
+                    <Avatar name="MD" size="md" />
+                    <Avatar name="LG" size="lg" />
+                    <Avatar name="XL" size="xl" />
+                  </div>
                 </div>
               </div>
             </WidgetCard>
@@ -311,33 +464,50 @@ export default function App() {
         )}
 
         {/* ====================================================================
-            TAB 4: EMPTY & LOADING FEEDBACK STATES
+            TAB 3: BREADCRUMBS & TOOLTIPS
             ==================================================================== */}
-        {activeTab === 'states' && (
-          <div className="space-y-6">
-            <WidgetCard title="Standard Empty State Component" subtitle="Consistent visual guidance when data is empty">
-              <EmptyState
-                title="No organizations found"
-                description="Get started by onboarding your first company or syncing with directory services."
-                icon={FolderOpen}
-                action={
-                  <Button size="sm" className="gap-1.5">
-                    <Plus className="size-3.5" />
-                    Create Organization
-                  </Button>
-                }
-                secondaryAction={
-                  <Button variant="outline" size="sm">
-                    Import Records
-                  </Button>
-                }
-              />
+        {activeTab === 'breadcrumbs-tooltips' && (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <WidgetCard title="Breadcrumb Navigation Hierarchy" subtitle="Standardized page pathway and accessibility">
+              <div className="space-y-4">
+                <div>
+                  <span className="text-xs text-muted-foreground uppercase font-semibold">Standard Hierarchy</span>
+                  <div className="mt-2.5 rounded-lg border border-border p-3 bg-muted/20">
+                    <Breadcrumbs
+                      items={[
+                        { label: 'Organizations', href: '#' },
+                        { label: 'North America Branch', href: '#' },
+                        { label: 'Engineering Team', href: '#' },
+                        { label: 'Member Profile' },
+                      ]}
+                    />
+                  </div>
+                </div>
+              </div>
             </WidgetCard>
 
-            <WidgetCard title="Skeleton Loading States" subtitle="Content placeholders during asynchronous fetching">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <CardSkeleton />
-                <CardSkeleton />
+            <WidgetCard title="Declarative Tooltip Wrapper" subtitle="Zero-boilerplate accessible hover tooltips">
+              <div className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Wrap any element with <code>&lt;AppTooltip content="..."&gt;</code> to provide accessible context on hover and focus.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <AppTooltip content="Tooltip positioned on top" side="top">
+                    <Button variant="outline" size="sm">Hover Top</Button>
+                  </AppTooltip>
+
+                  <AppTooltip content="Tooltip positioned on right" side="right">
+                    <Button variant="outline" size="sm">Hover Right</Button>
+                  </AppTooltip>
+
+                  <AppTooltip content="Tooltip positioned on bottom" side="bottom">
+                    <Button variant="outline" size="sm">Hover Bottom</Button>
+                  </AppTooltip>
+
+                  <AppTooltip content="Tooltip positioned on left" side="left">
+                    <Button variant="outline" size="sm">Hover Left</Button>
+                  </AppTooltip>
+                </div>
               </div>
             </WidgetCard>
           </div>
