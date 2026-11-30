@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils';
 
 export type AlertVariant = 'default' | 'success' | 'warning' | 'destructive' | 'info';
 
-export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface AlertProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   variant?: AlertVariant;
   title?: React.ReactNode;
   children: React.ReactNode;
@@ -21,7 +22,6 @@ export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
   action?: React.ReactNode;
   className?: string;
 }
-
 const VARIANT_CONFIGS: Record<
   AlertVariant,
   {
