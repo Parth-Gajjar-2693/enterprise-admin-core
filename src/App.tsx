@@ -9,6 +9,14 @@ import {
   User,
   KeyRound,
   FileEdit,
+  Command,
+  SlidersHorizontal,
+  ExternalLink,
+  ShieldAlert,
+  HelpCircle,
+  Copy,
+  Settings,
+  Sparkles,
 } from 'lucide-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -45,6 +53,16 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { FilterField } from '@/components/data-display/AdvancedFilters';
+
+// Overlay & Interaction Components
+import {
+  Modal,
+  ConfirmDialog,
+  Drawer,
+  AppDropdownMenu,
+  AppPopover,
+  CommandMenu,
+} from '@/components/overlay';
 
 interface UserRecord {
   id: string;
@@ -118,11 +136,18 @@ const FILTER_FIELDS: FilterField[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('form-components');
+  const [activeTab, setActiveTab] = useState('overlay-interaction');
   const [tableData, setTableData] = useState<UserRecord[]>(MOCK_USERS);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [notification, setNotification] = useState<string | null>(null);
+
+  // Overlay Demo States
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Form State Demo
   const [formData, setFormData] = useState({
@@ -157,8 +182,7 @@ export default function App() {
     setIsSubmitting(true);
     setTimeout(() => {
       setIsSubmitting(false);
-      showNotification('Form submitted successfully! Check console for state payload.');
-      console.log('Submitted FormData:', formData, 'Files:', uploadedFiles);
+      showNotification('Form submitted successfully!');
     }, 1000);
   };
 
@@ -180,7 +204,15 @@ export default function App() {
       richBio: '',
     });
     setUploadedFiles([]);
-    showNotification('Form fields cleared to default states.');
+    showNotification('Form fields cleared.');
+  };
+
+  const handleDeleteConfirm = async () => {
+    setIsDeleting(true);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    setIsDeleting(false);
+    setIsConfirmOpen(false);
+    showNotification('Selected record deleted permanently.');
   };
 
   const columns: DataTableColumn<UserRecord>[] = [
@@ -240,6 +272,73 @@ export default function App() {
     },
   ];
 
+  const commandGroups = [
+    {
+      group: 'Quick Navigation',
+      items: [
+        {
+          id: 'nav-dashboard',
+          label: 'Dashboard & Metrics',
+          description: 'System health, revenue & KPI widgets',
+          icon: LayoutGrid,
+          shortcut: 'G D',
+          onSelect: () => {
+            setActiveTab('overlay-interaction');
+            showNotification('Navigated to Dashboard');
+          },
+        },
+        {
+          id: 'nav-users',
+          label: 'User Directory',
+          description: 'Manage users, access permissions and roles',
+          icon: Users,
+          shortcut: 'G U',
+          onSelect: () => {
+            setActiveTab('data-table');
+            showNotification('Navigated to User Directory');
+          },
+        },
+        {
+          id: 'nav-forms',
+          label: 'Form Components Suite',
+          description: 'Inputs, selects, date pickers, rich editor',
+          icon: FileEdit,
+          shortcut: 'G F',
+          onSelect: () => {
+            setActiveTab('form-components');
+            showNotification('Navigated to Form Components');
+          },
+        },
+      ],
+    },
+    {
+      group: 'System Actions',
+      items: [
+        {
+          id: 'action-modal',
+          label: 'Launch Create User Modal',
+          icon: User,
+          badge: 'Modal',
+          onSelect: () => setIsModalOpen(true),
+        },
+        {
+          id: 'action-drawer',
+          label: 'Open Details Inspector Drawer',
+          icon: SlidersHorizontal,
+          badge: 'Drawer',
+          onSelect: () => setIsDrawerOpen(true),
+        },
+        {
+          id: 'action-confirm',
+          label: 'Trigger Destructive Confirmation',
+          icon: ShieldAlert,
+          badge: 'Dialog',
+          onSelect: () => setIsConfirmOpen(true),
+        },
+      ],
+    },
+  ];
+
   return (
     <AdminLayout activeNavId="settings">
       <PageShell maxWidth="xl">
@@ -248,24 +347,32 @@ export default function App() {
           items={[
             { label: 'Common UI', href: '#' },
             { label: 'Reusable Components', href: '#' },
-            { label: 'Form Components' },
+            { label: 'Overlay & Interaction' },
           ]}
         />
 
         {/* Standard Page Header */}
         <PageHeader
-          title="Common UI: Form Components"
-          description="Enterprise form input architecture with labels, validation states, date/time pickers, multi-select, rich text, and file uploads."
+          title="Common UI: Overlay & Interaction"
+          description="Modal dialogs, destructive confirmation alerts, side-panel drawers, context dropdown menus, popovers, and quick command palettes."
           badge={
             <Badge variant="outline" className="border-primary/40 text-primary font-medium">
-              14 Form Components
+              7 Overlay Primitives
             </Badge>
           }
           actions={
             <div className="flex items-center gap-2">
-              <Button size="sm" onClick={() => setActiveTab('form-components')} className="gap-1.5">
-                <FileEdit className="size-3.5" />
-                <span>Form Demo</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsCommandOpen(true)}
+                className="gap-1.5"
+              >
+                <Command className="size-3.5" />
+                <span>Command Menu</span>
+                <kbd className="hidden sm:inline rounded bg-muted px-1 font-mono text-[10px]">
+                  Ctrl+K
+                </kbd>
               </Button>
             </div>
           }
@@ -282,17 +389,305 @@ export default function App() {
         {/* Section Tabs */}
         <AppTabs
           tabs={[
-            { id: 'form-components', label: 'Form Components Suite', icon: FileEdit, badge: 14 },
+            { id: 'overlay-interaction', label: 'Overlay & Interaction Suite', icon: Sparkles, badge: 7 },
+            { id: 'form-components', label: 'Form Components', icon: FileEdit, badge: 14 },
             { id: 'data-table', label: 'Data Display & Listing', icon: FileSpreadsheet, badge: tableData.length },
             { id: 'badges-avatars', label: 'Badges & Avatars', icon: Users },
-            { id: 'breadcrumbs-tooltips', label: 'Breadcrumbs & Tooltips', icon: LayoutGrid },
           ]}
           value={activeTab}
           onChange={setActiveTab}
         />
 
         {/* ====================================================================
-            TAB 1: COMPLETE FORM COMPONENTS SUITE
+            TAB 1: OVERLAY & INTERACTION COMPONENTS
+            ==================================================================== */}
+        {activeTab === 'overlay-interaction' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {/* 1. Modal Card */}
+              <WidgetCard
+                title="Modal Dialog"
+                subtitle="Popup window with configurable sizes, headers, and footers"
+              >
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Modals focus user attention on a single task while temporarily disabling the main window.
+                    Supports sizes <code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>, and <code>full</code>.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <Button onClick={() => setIsModalOpen(true)} className="gap-1.5">
+                      <ExternalLink className="size-3.5" />
+                      <span>Open Form Modal</span>
+                    </Button>
+                  </div>
+                </div>
+              </WidgetCard>
+
+              {/* 2. Confirmation Dialog Card */}
+              <WidgetCard
+                title="Confirmation Dialog"
+                subtitle="Alert dialog preventing accidental data loss or destructive actions"
+              >
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Mandatory two-step verification for sensitive operations like permanent record deletion,
+                    permission revocations, and configuration resets.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <Button
+                      variant="destructive"
+                      onClick={() => setIsConfirmOpen(true)}
+                      className="gap-1.5"
+                    >
+                      <Trash2 className="size-3.5" />
+                      <span>Delete Record Flow</span>
+                    </Button>
+                  </div>
+                </div>
+              </WidgetCard>
+
+              {/* 3. Drawer Card */}
+              <WidgetCard
+                title="Drawer Side Panel"
+                subtitle="Slide-out panel for record editing, audit histories, or details inspection"
+              >
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Maintains context while reviewing extensive details or editing forms.
+                    Supports <code>right</code>, <code>left</code>, <code>top</code>, and <code>bottom</code> anchoring.
+                  </p>
+
+                  <div className="flex flex-wrap gap-2.5 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsDrawerOpen(true)}
+                      className="gap-1.5"
+                    >
+                      <SlidersHorizontal className="size-3.5" />
+                      <span>Open Right Drawer</span>
+                    </Button>
+                  </div>
+                </div>
+              </WidgetCard>
+
+              {/* 4. Dropdown Menu, Popover & Tooltip Card */}
+              <WidgetCard
+                title="Dropdowns, Popovers & Tooltips"
+                subtitle="Floating contextual overlays with keyboard support"
+              >
+                <div className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Structured menus with icons, keyboard shortcuts, destructive variants, and floating popover cards.
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                    {/* AppDropdownMenu */}
+                    <AppDropdownMenu
+                      trigger={
+                        <Button variant="outline" size="sm">
+                          <span>Action Menu</span>
+                        </Button>
+                      }
+                      groups={[
+                        {
+                          label: 'Operations',
+                          items: [
+                            {
+                              id: 'copy',
+                              label: 'Duplicate Profile',
+                              icon: Copy,
+                              shortcut: '⌘C',
+                              onClick: () => showNotification('Record duplicated'),
+                            },
+                            {
+                              id: 'email',
+                              label: 'Send Email Notice',
+                              icon: Mail,
+                              badge: 'New',
+                              onClick: () => showNotification('Email dispatched'),
+                            },
+                          ],
+                        },
+                        {
+                          label: 'Danger Zone',
+                          items: [
+                            {
+                              id: 'del',
+                              label: 'Delete Record',
+                              icon: Trash2,
+                              variant: 'destructive',
+                              onClick: () => setIsConfirmOpen(true),
+                            },
+                          ],
+                        },
+                      ]}
+                    />
+
+                    {/* AppPopover */}
+                    <AppPopover
+                      title="Quick Settings"
+                      description="Adjust notification and audit preferences"
+                      trigger={
+                        <Button variant="outline" size="sm" className="gap-1.5">
+                          <Settings className="size-3.5" />
+                          <span>Popover</span>
+                        </Button>
+                      }
+                    >
+                      <div className="space-y-2.5 py-1">
+                        <div className="flex items-center justify-between">
+                          <span>Desktop Notifications</span>
+                          <span className="font-semibold text-primary">On</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span>Audit Trail Logging</span>
+                          <span className="font-semibold text-success">Enabled</span>
+                        </div>
+                      </div>
+                    </AppPopover>
+
+                    {/* Tooltip */}
+                    <AppTooltip content="Contextual helper tooltip" side="top">
+                      <Button variant="ghost" size="icon-sm" aria-label="Help">
+                        <HelpCircle className="size-4 text-muted-foreground" />
+                      </Button>
+                    </AppTooltip>
+                  </div>
+                </div>
+              </WidgetCard>
+            </div>
+
+            {/* Command Palette Card */}
+            <WidgetCard
+              title="Command Menu Palette"
+              subtitle="Quick search and keyboard-first navigation for enterprise applications"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Global Shortcut Listener Active</p>
+                  <p className="text-xs text-muted-foreground">
+                    Press <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">Ctrl+K</kbd> or{' '}
+                    <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">Cmd+K</kbd> anywhere in the application to summon the command palette.
+                  </p>
+                </div>
+
+                <Button onClick={() => setIsCommandOpen(true)} className="gap-1.5 shrink-0">
+                  <Command className="size-4" />
+                  <span>Open Command Palette</span>
+                </Button>
+              </div>
+            </WidgetCard>
+          </div>
+        )}
+
+        {/* Modal Instance */}
+        <Modal
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
+          title="Create New Enterprise User"
+          description="Provision a new member profile and assign access credentials."
+          size="lg"
+          footer={
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" size="sm" onClick={() => setIsModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setIsModalOpen(false);
+                  showNotification('User profile created successfully');
+                }}
+              >
+                Confirm Creation
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-4 py-2">
+            <TextInput label="Full Name" placeholder="e.g. Ellen Ripley" required />
+            <TextInput label="Corporate Email" type="email" placeholder="ripley@weyland.com" required />
+            <SelectDropdown
+              label="Assigned Department"
+              options={[
+                { label: 'Engineering', value: 'eng' },
+                { label: 'Operations', value: 'ops' },
+                { label: 'Compliance', value: 'comp' },
+              ]}
+            />
+          </div>
+        </Modal>
+
+        {/* Confirmation Dialog Instance */}
+        <ConfirmDialog
+          open={isConfirmOpen}
+          onOpenChange={setIsConfirmOpen}
+          variant="destructive"
+          title="Delete Record Permanently?"
+          description="This action cannot be undone. All active sessions, linked files, and directory entries will be purged from the cluster immediately."
+          confirmText="Yes, Delete Permanently"
+          cancelText="No, Keep Record"
+          isConfirming={isDeleting}
+          onConfirm={handleDeleteConfirm}
+        />
+
+        {/* Drawer Instance */}
+        <Drawer
+          open={isDrawerOpen}
+          onOpenChange={setIsDrawerOpen}
+          title="Record Audit & Properties"
+          description="Detailed metadata inspector for USR-001"
+          size="md"
+          footer={
+            <div className="flex justify-between w-full">
+              <Button variant="ghost" size="sm" onClick={() => setIsDrawerOpen(false)}>
+                Close
+              </Button>
+              <Button size="sm" onClick={() => setIsDrawerOpen(false)}>
+                Save Changes
+              </Button>
+            </div>
+          }
+        >
+          <div className="space-y-4 py-2">
+            <div className="rounded-lg border border-border p-3 bg-muted/20 space-y-2">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Record ID:</span>
+                <span className="font-mono font-medium">USR-001</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Created:</span>
+                <span>2025-01-15 08:30:00 UTC</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Last Login:</span>
+                <span>Just now (127.0.0.1)</span>
+              </div>
+            </div>
+
+            <TextInput
+              label="Assigned Security Tier"
+              defaultValue="Enterprise Admin Root"
+            />
+            <TextareaField
+              label="Audit Justification"
+              rows={3}
+              placeholder="Record reason for modification..."
+            />
+          </div>
+        </Drawer>
+
+        {/* Command Menu Instance */}
+        <CommandMenu
+          open={isCommandOpen}
+          onOpenChange={setIsCommandOpen}
+          groups={commandGroups}
+        />
+
+        {/* ====================================================================
+            TAB 2: FORM COMPONENTS SUITE
             ==================================================================== */}
         {activeTab === 'form-components' && (
           <div className="space-y-6">
@@ -307,7 +702,6 @@ export default function App() {
                 }}
                 className="space-y-6"
               >
-                {/* 1. Text Inputs Row */}
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <TextInput
                     label="Full Legal Name"
@@ -342,7 +736,6 @@ export default function App() {
                   />
                 </div>
 
-                {/* 2. Textarea with Character Counter */}
                 <TextareaField
                   label="Executive Summary & Bio"
                   rows={3}
@@ -354,7 +747,6 @@ export default function App() {
                   description="Keep under 300 characters for directory cards."
                 />
 
-                {/* 3. Dropdowns: Select, MultiSelect & SearchableSelect */}
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <SelectDropdown
                     label="Department"
@@ -399,7 +791,6 @@ export default function App() {
                   />
                 </div>
 
-                {/* 4. Date & Time Selection */}
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
                   <DatePicker
                     label="Effective Start Date"
@@ -421,7 +812,6 @@ export default function App() {
                   />
                 </div>
 
-                {/* 5. Toggles, Checkbox Groups & Radios */}
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3 rounded-xl border border-border/70 p-4 bg-muted/20">
                   <SwitchField
                     label="Automated Security Alerts"
@@ -454,7 +844,6 @@ export default function App() {
                   />
                 </div>
 
-                {/* 6. Rich Text Editor */}
                 <RichTextEditor
                   label="Formatted Job Description & Scope"
                   value={formData.richBio}
@@ -462,7 +851,6 @@ export default function App() {
                   tooltip="Supports bold, italic, headings, hyperlinks, lists, and HTML code inspection"
                 />
 
-                {/* 7. File Upload Dropzone */}
                 <FileUpload
                   label="Verification Documentation & Credentials"
                   multiple
@@ -473,7 +861,6 @@ export default function App() {
                   description="Upload scanned certifications or signed agreements (PDF, PNG up to 5MB)."
                 />
 
-                {/* Single Checkbox Agreement */}
                 <CheckboxField
                   id="agree-compliance"
                   label="I certify all submitted information and uploaded credentials are valid"
@@ -481,7 +868,6 @@ export default function App() {
                   checked={true}
                 />
 
-                {/* 8. Standard Form Actions Bar */}
                 <FormActions
                   isSubmitting={isSubmitting}
                   submitText="Save Team Member"
@@ -497,7 +883,7 @@ export default function App() {
         )}
 
         {/* ====================================================================
-            TAB 2: DATA TABLE FROM PREVIOUS STEP
+            TAB 3: DATA TABLE FROM PREVIOUS STEP
             ==================================================================== */}
         {activeTab === 'data-table' && (
           <div className="space-y-6">
@@ -533,7 +919,7 @@ export default function App() {
         )}
 
         {/* ====================================================================
-            TAB 3: BADGES & AVATARS
+            TAB 4: BADGES & AVATARS
             ==================================================================== */}
         {activeTab === 'badges-avatars' && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -553,34 +939,6 @@ export default function App() {
                 <Avatar name="Alex Murphy" presence="busy" size="md" />
                 <Avatar name="Ellen Ripley" presence="away" size="sm" />
                 <Avatar name="Rick Deckard" presence="offline" size="xs" />
-              </div>
-            </WidgetCard>
-          </div>
-        )}
-
-        {/* ====================================================================
-            TAB 4: BREADCRUMBS & TOOLTIPS
-            ==================================================================== */}
-        {activeTab === 'breadcrumbs-tooltips' && (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <WidgetCard title="Breadcrumbs" subtitle="Hierarchy navigation">
-              <Breadcrumbs
-                items={[
-                  { label: 'Admin', href: '#' },
-                  { label: 'HRMS', href: '#' },
-                  { label: 'Employee Form' },
-                ]}
-              />
-            </WidgetCard>
-
-            <WidgetCard title="Tooltips" subtitle="Declarative hover tooltips">
-              <div className="flex gap-2">
-                <AppTooltip content="Save form changes">
-                  <Button variant="outline" size="sm">Save</Button>
-                </AppTooltip>
-                <AppTooltip content="Reset all fields">
-                  <Button variant="outline" size="sm">Reset</Button>
-                </AppTooltip>
               </div>
             </WidgetCard>
           </div>
