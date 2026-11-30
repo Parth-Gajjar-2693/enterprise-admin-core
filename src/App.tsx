@@ -100,6 +100,7 @@ import { StateManagementShowcase } from "@/components/showcase/StateManagementSh
 import { ApiIntegrationShowcase } from "@/components/showcase/ApiIntegrationShowcase";
 import { AuthShowcase } from "@/components/showcase/AuthShowcase";
 import { AuthorizationShowcase } from "@/components/showcase/AuthorizationShowcase";
+import { BusinessModulesShowcase } from "@/components/showcase/BusinessModulesShowcase";
 
 interface UserRecord {
   id: string;
@@ -498,6 +499,12 @@ export default function App() {
               label: "Authorization",
               icon: ShieldAlert,
               badge: 10,
+            },
+            {
+              id: "business-modules",
+              label: "Shared Business Modules",
+              icon: LayoutDashboard,
+              badge: 12,
             },
           ]}
           value={activeTab}
@@ -1856,6 +1863,11 @@ export default function App() {
             TAB 10: AUTHORIZATION
             ==================================================================== */}
         {activeTab === "authorization" && <AuthorizationShowcase />}
+
+        {/* ====================================================================
+            TAB 11: SHARED BUSINESS MODULES
+            ==================================================================== */}
+        {activeTab === "business-modules" && <BusinessModulesShowcase />}
       </PageShell>
     </AdminLayout>
   );
