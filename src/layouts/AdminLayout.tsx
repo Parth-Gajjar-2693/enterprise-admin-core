@@ -14,20 +14,14 @@ import {
   ShieldCheck,
   Activity,
   Layers,
-  BriefcaseBusiness,
-  CircleUserRound,
-  FileClock,
-  KeyRound,
   LogOut,
-  MapPin,
-  Network,
-  Shield,
 } from 'lucide-react';
 import { ThemeToggle } from '@/theme/ThemeToggle';
 import { BrandSelector } from '@/theme/BrandSelector';
 import { DensityToggle } from '@/theme/DensityToggle';
 import { SkipToContent } from '@/components/shared/SkipToContent';
 import { cn } from '@/lib/utils';
+import type { ModuleNavigationGroup } from '@/modules/moduleTypes';
 
 export interface NavItem {
   id: string;
@@ -43,54 +37,17 @@ export interface AdminLayoutProps {
   activeNavId?: string;
   onNavigate?: (id: string) => void;
   navigationMode?: 'default' | 'workspace';
+  workspaceNavigation?: readonly ModuleNavigationGroup[];
   currentUser?: { name: string; role?: string };
   onLogout?: () => void;
 }
-
-const WORKSPACE_NAV_ITEMS: { section: string; items: NavItem[] }[] = [
-  {
-    section: 'Overview',
-    items: [{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }],
-  },
-  {
-    section: 'Organization',
-    items: [
-      { id: 'users', label: 'User Management', icon: Users },
-      { id: 'companies', label: 'Companies', icon: Building2 },
-      { id: 'departments', label: 'Departments', icon: Network },
-      { id: 'branches', label: 'Branches', icon: MapPin },
-    ],
-  },
-  {
-    section: 'Access Control',
-    items: [
-      { id: 'roles', label: 'Roles', icon: Shield },
-      { id: 'permissions', label: 'Permissions', icon: KeyRound },
-    ],
-  },
-  {
-    section: 'Operations',
-    items: [
-      { id: 'notifications', label: 'Notifications', icon: Bell },
-      { id: 'activity-logs', label: 'Activity Logs', icon: FileClock },
-      { id: 'profile', label: 'My Profile', icon: CircleUserRound },
-    ],
-  },
-  {
-    section: 'System',
-    items: [
-      { id: 'company-settings', label: 'Company Settings', icon: BriefcaseBusiness },
-      { id: 'general-settings', label: 'General Settings', icon: Settings },
-      { id: 'showcase', label: 'Configuration Showcase', icon: Layers, badge: 'Core' },
-    ],
-  },
-];
 
 export function AdminLayout({
   children,
   activeNavId = 'dashboard',
   onNavigate,
   navigationMode = 'default',
+  workspaceNavigation = [],
   currentUser,
   onLogout,
 }: AdminLayoutProps) {
@@ -121,8 +78,29 @@ export function AdminLayout({
       ],
     },
   ];
+  const workspaceNavItems = workspaceNavigation.map((group) => ({
+    section: group.section,
+    items: group.items.map((item) => ({ ...item })),
+  }));
+  const systemNavigation = workspaceNavItems.find(
+    (group) => group.section === 'System',
+  );
+  const showcaseNavigationItem: NavItem = {
+    id: 'showcase',
+    label: 'Configuration Showcase',
+    icon: Layers,
+    badge: 'Core',
+  };
+  if (systemNavigation) {
+    systemNavigation.items.push(showcaseNavigationItem);
+  } else {
+    workspaceNavItems.push({
+      section: 'System',
+      items: [showcaseNavigationItem],
+    });
+  }
   const navItems =
-    navigationMode === 'workspace' ? WORKSPACE_NAV_ITEMS : defaultNavItems;
+    navigationMode === 'workspace' ? workspaceNavItems : defaultNavItems;
   const userInitials = currentUser?.name
     .split(' ')
     .map((part) => part[0])

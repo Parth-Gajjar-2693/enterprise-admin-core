@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Users,
   Mail,
@@ -100,9 +101,13 @@ import { StateManagementShowcase } from "@/components/showcase/StateManagementSh
 import { ApiIntegrationShowcase } from "@/components/showcase/ApiIntegrationShowcase";
 import { AuthShowcase } from "@/components/showcase/AuthShowcase";
 import { AuthorizationShowcase } from "@/components/showcase/AuthorizationShowcase";
-import { BusinessModulesShowcase } from "@/components/showcase/BusinessModulesShowcase";
-import type { BusinessModuleId } from "@/components/showcase/BusinessModulesShowcase";
 import { LoginPage } from "@/pages/auth/LoginPage";
+import { hasAnyPermission } from "@/core/permissions";
+import {
+  DEFAULT_WORKSPACE_MODULE,
+  workspaceModuleRegistry,
+} from "@/modules";
+import type { BusinessModuleId } from "@/modules";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   logoutUser,
@@ -110,6 +115,7 @@ import {
   selectIsAuthenticated,
 } from "@/store/slices/userSlice";
 import { tokenManager } from "@/services/api/tokenManager";
+import { BusinessModulesShowcase } from "./components/showcase/BusinessModulesShowcase";
 
 interface UserRecord {
   id: string;
@@ -1891,69 +1897,112 @@ function ShowcaseApp({
   );
 }
 
-const WORKSPACE_MODULE_BY_NAV_ID: Record<string, BusinessModuleId> = {
-  dashboard: "dashboard",
-  users: "users",
-  companies: "companies",
-  departments: "departments",
-  branches: "branches",
-  roles: "roles",
-  permissions: "permissions",
-  notifications: "notifications",
-  "activity-logs": "activity-logs",
-  profile: "profile",
-  "company-settings": "company-settings",
-  "general-settings": "general-settings",
-};
+const CONFIGURATION_SHOWCASE_PATH = "/configuration-showcase";
 
 export default function App() {
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const currentUser = useAppSelector(selectCurrentUser);
-  const [showConfiguration, setShowConfiguration] = useState(false);
-  const [activeModule, setActiveModule] =
-    useState<BusinessModuleId>("dashboard");
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!isAuthenticated || !currentUser) {
+      if (location.pathname !== "/login") {
+        navigate("/login", { replace: true });
+      }
+      return;
+    }
+
+    if (
+      location.pathname === "/login" ||
+      location.pathname === "/" ||
+      (!workspaceModuleRegistry.getModuleByPath(location.pathname) &&
+        location.pathname !== CONFIGURATION_SHOWCASE_PATH)
+    ) {
+      navigate(DEFAULT_WORKSPACE_MODULE.route.path, { replace: true });
+    }
+  }, [currentUser, isAuthenticated, location.pathname, navigate]);
+
+  const isConfigurationShowcase =
+    location.pathname === CONFIGURATION_SHOWCASE_PATH;
+  const activeModule =
+    workspaceModuleRegistry.getModuleByPath(location.pathname) ??
+    DEFAULT_WORKSPACE_MODULE;
+  const permittedModules = workspaceModuleRegistry.modules.filter((module) =>
+    hasAnyPermission(currentUser?.permissions ?? [], module.permissions),
+  );
+  const navigateToModule = (moduleId: BusinessModuleId) => {
+    const module = workspaceModuleRegistry.getModuleById(moduleId);
+    if (
+      module &&
+      hasAnyPermission(currentUser?.permissions ?? [], module.permissions)
+    ) {
+      navigate(module.route.path);
+    }
+  };
 
   if (!isAuthenticated || !currentUser) {
     return <LoginPage presentation="product" />;
   }
 
-  if (showConfiguration) {
+  if (isConfigurationShowcase) {
     return (
-      <ShowcaseApp onNavigateToWorkspace={() => setShowConfiguration(false)} />
+      <ShowcaseApp
+        onNavigateToWorkspace={() =>
+          navigate(DEFAULT_WORKSPACE_MODULE.route.path)
+        }
+      />
     );
   }
 
   const handleLogout = () => {
     tokenManager.clearTokens();
     dispatch(logoutUser());
-    setShowConfiguration(false);
-    setActiveModule("dashboard");
+    navigate("/login", { replace: true });
   };
 
   return (
     <AdminLayout
       navigationMode="workspace"
-      activeNavId={activeModule}
+      workspaceNavigation={workspaceModuleRegistry.getNavigationGroups(
+        permittedModules.map(({ id }) => id),
+      )}
+      activeNavId={activeModule.id}
       currentUser={currentUser}
       onLogout={handleLogout}
       onNavigate={(id) => {
         if (id === "showcase") {
-          setShowConfiguration(true);
+          navigate(CONFIGURATION_SHOWCASE_PATH);
           return;
         }
 
-        const module = WORKSPACE_MODULE_BY_NAV_ID[id];
-        if (module) setActiveModule(module);
+        const module = workspaceModuleRegistry.getModuleById(id);
+        if (
+          module &&
+          hasAnyPermission(currentUser.permissions, module.permissions)
+        ) {
+          navigate(module.route.path);
+        }
       }}
     >
       <PageShell maxWidth="xl">
-        <BusinessModulesShowcase
-          activeModule={activeModule}
-          onActiveModuleChange={setActiveModule}
-          presentation="workspace"
-          userName={currentUser.name}
-        />
+        {hasAnyPermission(currentUser.permissions, activeModule.permissions) ? (
+          activeModule.renderPage({
+            userName: currentUser.name,
+            onNavigate: navigateToModule,
+          })
+        ) : (
+          <div
+            role="alert"
+            className="rounded-xl border border-destructive/30 bg-destructive/5 p-6"
+          >
+            <h1 className="text-lg font-semibold">Access denied</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Your account does not have permission to open this module.
+            </p>
+          </div>
+        )}
       </PageShell>
     </AdminLayout>
   );

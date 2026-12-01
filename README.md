@@ -11,6 +11,14 @@ After signing in, use the branded workspace sidebar to explore the business modu
 
 Users, companies, departments, branches, roles, permissions, and notifications support create, edit, and delete actions in the demo. These changes remain in client-side state and reset when the page is reloaded. System roles, the signed-in administrator, and the primary company are protected from deletion.
 
+## Workspace module registry
+
+Workspace modules are declared in `src/modules/manifests.ts`. Each manifest defines an ID, version, route, navigation entry, dependencies, permissions, and optional setting definitions. The app shell builds the workspace sidebar and resolves `/workspace/...` paths from the registry.
+
+Choose which modules a product enables in `src/config/app.config.ts` under `enabledModules`. Dependencies are enabled automatically. Module page renderers are registered in `src/modules/workspaceRegistry.tsx`; the current demo modules continue to use the existing `BusinessModulesShowcase`, while new modules can provide their own page component without changing the app shell or sidebar.
+
+Module permissions currently control workspace navigation and route access in the UI. They are not a substitute for API-side authorization. Setting definitions are manifest metadata only; persistence and a settings editor are not implemented yet.
+
 Start the development server with `npm run dev`.
 
 Built with React, TypeScript, and Vite.

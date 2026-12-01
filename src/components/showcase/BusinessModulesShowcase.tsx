@@ -5,18 +5,10 @@ import {
   BriefcaseBusiness,
   ArrowUpRight,
   CalendarDays,
-  CircleUserRound,
-  FileClock,
-  KeyRound,
-  LayoutDashboard,
-  MapPin,
   Network,
   Plus,
-  Settings,
-  Shield,
   Users,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { AppTabs } from '@/components/navigation/AppTabs';
 import { DataTable } from '@/components/data-display/DataTable';
 import type { DataTableColumn } from '@/components/data-display/DataTable';
@@ -34,20 +26,10 @@ import { SwitchField } from '@/components/forms/SwitchField';
 import { ConfirmDialog, Modal } from '@/components/overlay';
 import { Button } from '@/components/ui/button';
 import { notify } from '@/components/feedback/Toast';
+import { WORKSPACE_MODULE_MANIFESTS } from '@/modules/manifests';
+import type { BusinessModuleId } from '@/modules/manifests';
 
-export type BusinessModuleId =
-  | 'dashboard'
-  | 'users'
-  | 'roles'
-  | 'permissions'
-  | 'companies'
-  | 'departments'
-  | 'branches'
-  | 'company-settings'
-  | 'general-settings'
-  | 'notifications'
-  | 'activity-logs'
-  | 'profile';
+export type { BusinessModuleId };
 
 export interface BusinessModulesShowcaseProps {
   activeModule?: BusinessModuleId;
@@ -227,25 +209,14 @@ const ENTITY_FORM_FIELDS: Record<EditableEntity, EntityFormField[]> = {
   ],
 };
 
-const BUSINESS_MODULES: {
-  id: BusinessModuleId;
-  label: string;
-  icon: LucideIcon;
-  description: string;
-}[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, description: 'Business statistics, summaries, and configurable widgets.' },
-  { id: 'users', label: 'User Management', icon: Users, description: 'Create, view, update, activate, and manage application users.' },
-  { id: 'roles', label: 'Role Management', icon: Shield, description: 'Create and manage roles such as Admin, Manager, and Employee.' },
-  { id: 'permissions', label: 'Permission Management', icon: KeyRound, description: 'Assign module-level and action-level permissions.' },
-  { id: 'companies', label: 'Company Management', icon: Building2, description: 'Create, view, update, and manage multiple companies.' },
-  { id: 'departments', label: 'Department Management', icon: Network, description: 'Create and manage departments within a company.' },
-  { id: 'branches', label: 'Branch Management', icon: MapPin, description: 'Manage multiple branches or office locations.' },
-  { id: 'company-settings', label: 'Company Settings', icon: BriefcaseBusiness, description: 'Manage company name, logo, address, contact details, and preferences.' },
-  { id: 'general-settings', label: 'General Settings', icon: Settings, description: 'Manage common application settings.' },
-  { id: 'notifications', label: 'Notification Management', icon: Bell, description: 'Display system notifications and notification history.' },
-  { id: 'activity-logs', label: 'Activity Logs', icon: FileClock, description: 'Track important user activities and actions.' },
-  { id: 'profile', label: 'Profile Management', icon: CircleUserRound, description: 'Manage user profile information and preferences.' },
-];
+const BUSINESS_MODULES = WORKSPACE_MODULE_MANIFESTS.filter(
+  (module) => module.showcase,
+).map((module) => ({
+  id: module.id,
+  label: module.label,
+  icon: module.navigation.icon,
+  description: module.description,
+}));
 
 const INITIAL_USERS: BusinessUser[] = [
   { id: 'USR-ADMIN-01', name: 'Nstack Admin', email: 'admin@nstacksoftech.com', role: 'Administrator', department: 'Operations', status: 'active' },
