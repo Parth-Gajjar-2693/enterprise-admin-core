@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { notify } from '@/components/feedback/Toast';
 import { WORKSPACE_MODULE_MANIFESTS } from '@/modules/manifests';
 import type { BusinessModuleId } from '@/modules/manifests';
+import { useTranslation } from 'react-i18next';
 
 export type { BusinessModuleId };
 
@@ -134,13 +135,13 @@ interface DeleteTarget {
 }
 
 const ENTITY_LABELS: Record<EditableEntity, string> = {
-  user: 'user',
-  company: 'company',
-  department: 'department',
-  branch: 'branch',
-  role: 'role',
-  permission: 'permission',
-  notification: 'notification',
+  user: 'User',
+  company: 'Company',
+  department: 'Department',
+  branch: 'Branch',
+  role: 'Role',
+  permission: 'Permission',
+  notification: 'Notification',
 };
 
 const ENTITY_FORM_FIELDS: Record<EditableEntity, EntityFormField[]> = {
@@ -283,6 +284,7 @@ export function BusinessModulesShowcase({
   presentation = 'showcase',
   userName,
 }: BusinessModulesShowcaseProps) {
+  const { t, i18n } = useTranslation();
   const [internalActiveModule, setInternalActiveModule] =
     useState<BusinessModuleId>('dashboard');
   const activeModule = controlledActiveModule ?? internalActiveModule;
@@ -395,7 +397,7 @@ export function BusinessModulesShowcase({
       (field) => field.required && !values[field.name]?.trim(),
     );
     if (missingField) {
-      setFormError(`${missingField.label} is required.`);
+      setFormError(t('{{field}} is required.', { field: t(missingField.label) }));
       return;
     }
 
@@ -405,12 +407,16 @@ export function BusinessModulesShowcase({
         (!Number.isFinite(Number(values[field.name])) || Number(values[field.name]) < 0),
     );
     if (invalidNumberField) {
-      setFormError(`${invalidNumberField.label} must be a non-negative number.`);
+      setFormError(
+        t('{{field}} must be a non-negative number.', {
+          field: t(invalidNumberField.label),
+        }),
+      );
       return;
     }
 
     if (entity === 'user' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
-      setFormError('Enter a valid email address.');
+      setFormError(t('Enter a valid email address.'));
       return;
     }
 
@@ -422,7 +428,7 @@ export function BusinessModulesShowcase({
           user.email.toLowerCase() === values.email.trim().toLowerCase(),
       )
     ) {
-      setFormError('A user with this email address already exists.');
+      setFormError(t('A user with this email address already exists.'));
       return;
     }
 
@@ -434,7 +440,7 @@ export function BusinessModulesShowcase({
           company.name.toLowerCase() === values.name.trim().toLowerCase(),
       )
     ) {
-      setFormError('A company with this name already exists.');
+      setFormError(t('A company with this name already exists.'));
       return;
     }
 
@@ -446,7 +452,7 @@ export function BusinessModulesShowcase({
           permission.permission.toLowerCase() === values.permission.trim().toLowerCase(),
       )
     ) {
-      setFormError('A permission with this key already exists.');
+      setFormError(t('A permission with this key already exists.'));
       return;
     }
 
@@ -598,8 +604,12 @@ export function BusinessModulesShowcase({
         break;
     }
 
-    const label = ENTITY_LABELS[entity];
-    notify.success(`${label.charAt(0).toUpperCase()}${label.slice(1)} ${recordId ? 'updated' : 'created'}`);
+    const entityLabel = t(ENTITY_LABELS[entity]);
+    notify.success(
+      recordId
+        ? t('{{entity}} updated', { entity: entityLabel })
+        : t('{{entity}} created', { entity: entityLabel }),
+    );
     closeEntityForm();
   };
 
@@ -681,19 +691,26 @@ export function BusinessModulesShowcase({
         break;
     }
 
-    notify.success(`${label} deleted`);
+    notify.success(t('{{label}} deleted', { label }));
     setDeleteTarget(null);
   };
 
-  const currentModule = BUSINESS_MODULES.find((module) => module.id === activeModule)!;
+  const localizedModules = BUSINESS_MODULES.map((module) => ({
+    ...module,
+    label: t(module.label),
+    description: t(module.description),
+  }));
+  const currentModule = localizedModules.find((module) => module.id === activeModule)!;
   const firstName = userName?.trim().split(/\s+/)[0] || 'there';
   const greeting =
     new Date().getHours() < 12
-      ? 'Good morning'
+      ? t('Good morning')
       : new Date().getHours() < 18
-        ? 'Good afternoon'
-        : 'Good evening';
-  const todayLabel = new Intl.DateTimeFormat('en', {
+        ? t('Good afternoon')
+        : t('Good evening');
+  const language = i18n.resolvedLanguage?.split('-')[0] ?? 'en';
+  const locale = language === 'hi' ? 'hi-IN' : language === 'gu' ? 'gu-IN' : 'en-IN';
+  const todayLabel = new Intl.DateTimeFormat(locale, {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -703,13 +720,13 @@ export function BusinessModulesShowcase({
   const selectedRolePermissions = permissionAssignments[selectedPermissionRole?.id ?? ''] ?? [];
 
   const userColumns: DataTableColumn<BusinessUser>[] = [
-    { id: 'name', header: 'User', accessorFn: (user) => <div><p className="font-medium text-foreground">{user.name}</p><p className="text-[11px] text-muted-foreground">{user.email}</p></div> },
-    { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
-    { id: 'department', header: 'Department', accessorKey: 'department', sortable: true },
-    { id: 'status', header: 'Status', accessorFn: (user) => <StatusBadge status={user.status} size="sm" /> },
+    { id: 'name', header: t('User'), accessorFn: (user) => <div><p className="font-medium text-foreground">{user.name}</p><p className="text-[11px] text-muted-foreground">{user.email}</p></div> },
+    { id: 'role', header: t('Role'), accessorKey: 'role', sortable: true },
+    { id: 'department', header: t('Department'), accessorKey: 'department', sortable: true },
+    { id: 'status', header: t('Status'), accessorFn: (user) => <StatusBadge status={user.status} label={t(user.status === 'active' ? 'Active' : user.status === 'pending' ? 'Pending' : 'Inactive')} size="sm" /> },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('Actions'),
       accessorFn: (user) => (
         <div className="flex items-center justify-end gap-1">
           <TableActions
@@ -739,7 +756,7 @@ export function BusinessModulesShowcase({
               )
             }
           >
-            {user.status === 'active' ? 'Deactivate' : 'Activate'}
+            {t(user.status === 'active' ? 'Deactivate' : 'Activate')}
           </Button>
         </div>
       ),
@@ -747,13 +764,13 @@ export function BusinessModulesShowcase({
   ];
 
   const companyColumns: DataTableColumn<CompanyRecord>[] = [
-    { id: 'name', header: 'Company', accessorKey: 'name', sortable: true },
-    { id: 'industry', header: 'Industry', accessorKey: 'industry', sortable: true },
-    { id: 'users', header: 'Users', accessorKey: 'users', sortable: true },
-    { id: 'status', header: 'Status', accessorFn: (company) => <StatusBadge status={company.status} size="sm" /> },
+    { id: 'name', header: t('Company'), accessorKey: 'name', sortable: true },
+    { id: 'industry', header: t('Industry'), accessorKey: 'industry', sortable: true },
+    { id: 'users', header: t('Users'), accessorKey: 'users', sortable: true },
+    { id: 'status', header: t('Status'), accessorFn: (company) => <StatusBadge status={company.status} label={t(company.status === 'active' ? 'Active' : 'Inactive')} size="sm" /> },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('Actions'),
       accessorFn: (company) => (
         <div className="flex items-center justify-end gap-1">
           <TableActions
@@ -782,7 +799,7 @@ export function BusinessModulesShowcase({
               )
             }
           >
-            {company.status === 'active' ? 'Deactivate' : 'Activate'}
+            {t(company.status === 'active' ? 'Deactivate' : 'Activate')}
           </Button>
         </div>
       ),
@@ -790,13 +807,13 @@ export function BusinessModulesShowcase({
   ];
 
   const departmentColumns: DataTableColumn<DepartmentRecord>[] = [
-    { id: 'name', header: 'Department', accessorKey: 'name', sortable: true },
-    { id: 'company', header: 'Company', accessorKey: 'company' },
-    { id: 'manager', header: 'Manager', accessorKey: 'manager' },
-    { id: 'members', header: 'Members', accessorKey: 'members', sortable: true },
+    { id: 'name', header: t('Department'), accessorKey: 'name', sortable: true },
+    { id: 'company', header: t('Company'), accessorKey: 'company' },
+    { id: 'manager', header: t('Manager'), accessorKey: 'manager' },
+    { id: 'members', header: t('Members'), accessorKey: 'members', sortable: true },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('Actions'),
       accessorFn: (department) => (
         <TableActions
           onEdit={() => openEntityForm('department', department)}
@@ -813,13 +830,13 @@ export function BusinessModulesShowcase({
   ];
 
   const branchColumns: DataTableColumn<BranchRecord>[] = [
-    { id: 'name', header: 'Branch', accessorKey: 'name', sortable: true },
-    { id: 'company', header: 'Company', accessorKey: 'company' },
-    { id: 'location', header: 'Location', accessorKey: 'location' },
-    { id: 'status', header: 'Status', accessorFn: (branch) => <StatusBadge status={branch.status} size="sm" /> },
+    { id: 'name', header: t('Branch'), accessorKey: 'name', sortable: true },
+    { id: 'company', header: t('Company'), accessorKey: 'company' },
+    { id: 'location', header: t('Location'), accessorKey: 'location' },
+    { id: 'status', header: t('Status'), accessorFn: (branch) => <StatusBadge status={branch.status} label={t(branch.status === 'active' ? 'Active' : 'Inactive')} size="sm" /> },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('Actions'),
       accessorFn: (branch) => (
         <div className="flex items-center justify-end gap-1">
           <TableActions
@@ -845,7 +862,7 @@ export function BusinessModulesShowcase({
               )
             }
           >
-            {branch.status === 'active' ? 'Deactivate' : 'Activate'}
+            {t(branch.status === 'active' ? 'Deactivate' : 'Activate')}
           </Button>
         </div>
       ),
@@ -853,13 +870,13 @@ export function BusinessModulesShowcase({
   ];
 
   const roleColumns: DataTableColumn<RoleRecord>[] = [
-    { id: 'name', header: 'Role', accessorKey: 'name', sortable: true },
-    { id: 'description', header: 'Description', accessorKey: 'description' },
-    { id: 'users', header: 'Users', accessorKey: 'users' },
-    { id: 'type', header: 'Type', accessorFn: (role) => <StatusBadge status={role.type === 'System' ? 'active' : 'pending'} label={role.type} size="sm" /> },
+    { id: 'name', header: t('Role'), accessorKey: 'name', sortable: true },
+    { id: 'description', header: t('Description'), accessorKey: 'description' },
+    { id: 'users', header: t('Users'), accessorKey: 'users' },
+    { id: 'type', header: t('Type'), accessorFn: (role) => <StatusBadge status={role.type === 'System' ? 'active' : 'pending'} label={t(role.type)} size="sm" /> },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('Actions'),
       accessorFn: (role) => (
         <TableActions
           onEdit={() => openEntityForm('role', role)}
@@ -879,12 +896,12 @@ export function BusinessModulesShowcase({
   ];
 
   const permissionColumns: DataTableColumn<PermissionRecord>[] = [
-    { id: 'permission', header: 'Permission Key', accessorKey: 'permission' },
-    { id: 'module', header: 'Module', accessorKey: 'module', sortable: true },
-    { id: 'access', header: 'Access Level', accessorKey: 'access' },
+    { id: 'permission', header: t('Permission Key'), accessorKey: 'permission' },
+    { id: 'module', header: t('Module'), accessorKey: 'module', sortable: true },
+    { id: 'access', header: t('Access Level'), accessorKey: 'access' },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('Actions'),
       accessorFn: (permission) => (
         <TableActions
           onEdit={() => openEntityForm('permission', permission)}
@@ -903,19 +920,19 @@ export function BusinessModulesShowcase({
   const notificationColumns: DataTableColumn<NotificationRecord>[] = [
     {
       id: 'title',
-      header: 'Notification',
+      header: t('Notification'),
       accessorFn: (notification) => (
         <div>
-          <p className="font-medium text-foreground">{notification.title}</p>
-          <p className="text-[11px] text-muted-foreground">{notification.category}</p>
+          <p className="font-medium text-foreground">{t(notification.title)}</p>
+          <p className="text-[11px] text-muted-foreground">{t(notification.category)}</p>
         </div>
       ),
     },
-    { id: 'date', header: 'Date', accessorKey: 'date' },
-    { id: 'read', header: 'Status', accessorFn: (notification) => <StatusBadge status={notification.read ? 'active' : 'pending'} label={notification.read ? 'Read' : 'Unread'} size="sm" /> },
+    { id: 'date', header: t('Date'), accessorKey: 'date' },
+    { id: 'read', header: t('Status'), accessorFn: (notification) => <StatusBadge status={notification.read ? 'active' : 'pending'} label={t(notification.read ? 'Read' : 'Unread')} size="sm" /> },
     {
       id: 'action',
-      header: 'Action',
+      header: t('Action'),
       accessorFn: (notification) => (
         <div className="flex items-center justify-end gap-1">
           <TableActions
@@ -940,7 +957,7 @@ export function BusinessModulesShowcase({
               )
             }
           >
-            {notification.read ? 'Read' : 'Mark read'}
+            {t(notification.read ? 'Read' : 'Mark read')}
           </Button>
         </div>
       ),
@@ -948,11 +965,11 @@ export function BusinessModulesShowcase({
   ];
 
   const activityColumns: DataTableColumn<ActivityRecord>[] = [
-    { id: 'actor', header: 'Actor', accessorKey: 'actor', sortable: true },
-    { id: 'action', header: 'Activity', accessorKey: 'action' },
-    { id: 'target', header: 'Target', accessorKey: 'target' },
-    { id: 'date', header: 'Date', accessorKey: 'date' },
-    { id: 'status', header: 'Status', accessorFn: (activity) => <StatusBadge status={activity.status} size="sm" /> },
+    { id: 'actor', header: t('Actor'), accessorKey: 'actor', sortable: true },
+    { id: 'action', header: t('Activity'), accessorFn: (activity) => t(activity.action) },
+    { id: 'target', header: t('Target'), accessorKey: 'target' },
+    { id: 'date', header: t('Date'), accessorKey: 'date' },
+    { id: 'status', header: t('Status'), accessorFn: (activity) => <StatusBadge status={activity.status} label={t(activity.status === 'success' ? 'Success' : 'Pending')} size="sm" /> },
   ];
 
   const addUser = () => openEntityForm('user');
@@ -983,8 +1000,8 @@ export function BusinessModulesShowcase({
   };
 
   const saveSettings = (label: string) => {
-    notify.success(`${label} saved`, {
-      description: 'Changes are saved in this interactive demo.',
+    notify.success(t('{{label}} saved', { label: t(label) }), {
+      description: t('Changes are saved in this interactive demo.'),
     });
   };
 

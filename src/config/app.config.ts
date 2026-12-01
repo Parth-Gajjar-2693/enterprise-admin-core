@@ -19,7 +19,7 @@ export const APP_CONFIG = {
     'activity-logs',
     'profile',
   ] satisfies readonly BusinessModuleId[],
-  supportedLanguages: ['en', 'es', 'fr', 'de'],
+  supportedLanguages: ['en', 'hi', 'gu'],
   defaultLanguage: 'en',
   defaultTenantId: 'TENANT-DEFAULT',
 } as const;

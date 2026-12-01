@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/feedback/Spinner';
 import { X, RotateCcw, Save } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export interface FormActionsProps {
   onSubmit?: () => void;
@@ -39,6 +40,7 @@ export function FormActions({
   extraActions,
   className,
 }: FormActionsProps) {
+  const { t } = useTranslation();
   const alignClass = {
     start: 'justify-start',
     center: 'justify-center',
@@ -65,7 +67,7 @@ export function FormActions({
             className="gap-1.5 text-xs text-muted-foreground"
           >
             {resetIcon}
-            <span>{resetText}</span>
+            <span>{t(resetText)}</span>
           </Button>
         )}
 
@@ -83,7 +85,7 @@ export function FormActions({
             className="gap-1.5 text-xs"
           >
             {cancelIcon}
-            <span>{cancelText}</span>
+            <span>{t(cancelText)}</span>
           </Button>
         )}
 
@@ -99,12 +101,12 @@ export function FormActions({
             {isSubmitting ? (
               <>
                 <Spinner size="xs" />
-                <span>Saving...</span>
+                <span>{t('Saving...')}</span>
               </>
             ) : (
               <>
                 {submitIcon}
-                <span>{submitText}</span>
+                <span>{t(submitText)}</span>
               </>
             )}
           </Button>

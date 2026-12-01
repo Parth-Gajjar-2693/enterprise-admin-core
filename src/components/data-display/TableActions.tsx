@@ -3,6 +3,7 @@ import { MoreHorizontal, Eye, Edit2, Trash2, Copy } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export interface ActionItem {
   id: string;
@@ -32,6 +33,7 @@ export function TableActions({
   mode = 'dropdown',
   className,
 }: TableActionsProps) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -80,8 +82,8 @@ export function TableActions({
               size="icon-xs"
               onClick={action.onClick}
               disabled={action.disabled}
-              title={action.label}
-              aria-label={action.label}
+              title={t(action.label)}
+              aria-label={t(action.label)}
             >
               {IconComponent && <IconComponent className="size-3.5" />}
             </Button>
@@ -97,7 +99,7 @@ export function TableActions({
         variant="ghost"
         size="icon-xs"
         onClick={() => setIsOpen(!isOpen)}
-        aria-label="Open actions menu"
+        aria-label={t('Open actions menu')}
         aria-expanded={isOpen}
       >
         <MoreHorizontal className="size-4 text-muted-foreground" />
@@ -130,7 +132,7 @@ export function TableActions({
                     className={cn('size-3.5 shrink-0', isDestructive ? 'text-destructive' : 'text-muted-foreground')}
                   />
                 )}
-                <span className="truncate">{action.label}</span>
+                <span className="truncate">{t(action.label)}</span>
               </button>
             );
           })}

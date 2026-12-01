@@ -7,6 +7,7 @@ import './index.css';
 import { ThemeProvider } from './theme';
 import { Toaster } from './components/feedback/Toast';
 import App from './App.tsx';
+import './i18n';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

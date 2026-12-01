@@ -11,6 +11,7 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/feedback/Alert';
 import { notify } from '@/components/feedback/Toast';
+import { useTranslation } from 'react-i18next';
 
 const DEMO_ADMIN = {
   email: 'admin@nstacksoftech.com',
@@ -39,6 +40,7 @@ export function LoginPage({
 }: LoginPageProps) {
   const dispatch = useAppDispatch();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   const handleSubmit = (values: LoginFormValues) => {
     setErrorMessage(null);
@@ -46,14 +48,14 @@ export function LoginPage({
       values.email.trim().toLowerCase() !== DEMO_ADMIN.email ||
       values.password !== DEMO_ADMIN.password
     ) {
-      setErrorMessage('Invalid email or password. Please verify your demo credentials.');
+      setErrorMessage(t('Invalid email or password. Please verify your demo credentials.'));
       return;
     }
 
     tokenManager.setTokens('demo-admin-access-token', undefined, values.rememberMe ?? false);
     dispatch(setCurrentUser(DEMO_ADMIN.user));
-    notify.success('Signed in successfully', {
-      description: `Welcome back, ${DEMO_ADMIN.user.name}!`,
+    notify.success(t('Signed in successfully'), {
+      description: t('Welcome back, {{name}}!', { name: DEMO_ADMIN.user.name }),
     });
     onSuccess?.();
   };
@@ -61,16 +63,16 @@ export function LoginPage({
   return (
     <AuthLayout
       presentation={presentation}
-      title={presentation === 'product' ? 'Welcome back' : 'Sign in to your account'}
+      title={presentation === 'product' ? t('Welcome back') : t('Sign in to your account')}
       subtitle={
         presentation === 'product'
-          ? 'Sign in to your NSTACK SOFTECH operations workspace.'
-          : 'Enter your corporate credentials to access the administrative dashboard.'
+          ? t('Sign in to your NSTACK SOFTECH operations workspace.')
+          : t('Enter your corporate credentials to access the administrative dashboard.')
       }
     >
       <div className="space-y-6">
         <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-xs">
-          <p className="font-semibold text-foreground">Demo administrator account</p>
+          <p className="font-semibold text-foreground">{t('Demo administrator account')}</p>
           <p className="mt-1 text-muted-foreground">
             Email: <span className="font-mono text-foreground">{DEMO_ADMIN.email}</span>
           </p>
@@ -80,7 +82,7 @@ export function LoginPage({
         </div>
 
         {errorMessage && (
-          <Alert variant="destructive" title="Authentication Failed">
+          <Alert variant="destructive" title={t('Authentication Failed')}>
             {errorMessage}
           </Alert>
         )}
@@ -99,8 +101,8 @@ export function LoginPage({
           <FTextInput<LoginFormValues>
             name="email"
             type="email"
-            label="Corporate Email"
-            placeholder="you@company.com"
+            label={t('Corporate Email')}
+            placeholder={t('you@company.com')}
             prefixIcon={Mail}
             required
           />
@@ -110,7 +112,7 @@ export function LoginPage({
             <FTextInput<LoginFormValues>
               name="password"
               type="password"
-              label="Password"
+              label={t('Password')}
               placeholder="••••••••••••"
               prefixIcon={Lock}
               required
@@ -121,7 +123,7 @@ export function LoginPage({
                 onClick={onNavigateToForgot}
                 className="text-xs font-medium text-primary hover:underline"
               >
-                Forgot your password?
+                {t('Forgot your password?')}
               </button>
             </div>
           </div>
@@ -129,8 +131,8 @@ export function LoginPage({
           {/* Remember Me */}
           <FCheckboxField<LoginFormValues>
             name="rememberMe"
-            label="Keep me signed in on this device for 30 days"
-            description="Recommended only on private, encrypted company workstations."
+            label={t('Keep me signed in on this device for 30 days')}
+            description={t('Recommended only on private, encrypted company workstations.')}
           />
 
           {/* Submit Action */}
@@ -145,16 +147,16 @@ export function LoginPage({
               size="default"
             >
               <LogIn className="size-4" />
-              <span>Sign In</span>
+              <span>{t('Sign In')}</span>
             </Button>
           </div>
         </AppForm>
 
         {/* Alternative SSO Notice */}
         <div className="rounded-lg border border-border bg-muted/20 p-3 text-center text-xs text-muted-foreground">
-          <span>Enterprise Single Sign-On (SAML/Okta/Azure AD) is enabled for your domain. </span>
+          <span>{t('Enterprise Single Sign-On (SAML/Okta/Azure AD) is enabled for your domain. ')}</span>
           <a href="#" className="font-semibold text-primary hover:underline inline-flex items-center gap-0.5 ml-1">
-            <span>SSO Login</span>
+            <span>{t('SSO Login')}</span>
             <ArrowRight className="size-3" />
           </a>
         </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export type EntityStatus =
   | 'active'
@@ -83,13 +84,14 @@ export function StatusBadge({
   className,
   ...props
 }: StatusBadgeProps) {
+  const { t } = useTranslation();
   const normalizedKey = status.toLowerCase();
   const config = STATUS_CONFIGS[normalizedKey] || {
     ...DEFAULT_CONFIG,
     label: status.charAt(0).toUpperCase() + status.slice(1),
   };
 
-  const displayLabel = label || config.label;
+  const displayLabel = t(label || config.label);
 
   return (
     <span

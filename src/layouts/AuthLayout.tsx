@@ -2,7 +2,9 @@ import React from 'react';
 import { Layers, ShieldCheck, Check } from 'lucide-react';
 import { ThemeToggle } from '@/theme/ThemeToggle';
 import { BrandSelector } from '@/theme/BrandSelector';
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export interface AuthLayoutProps {
   children: React.ReactNode;
@@ -41,6 +43,7 @@ export function AuthLayout({
   presentation = 'core',
 }: AuthLayoutProps) {
   const isProductPresentation = presentation === 'product';
+  const { t } = useTranslation();
 
   return (
     <div className="flex min-h-screen w-full bg-background">
@@ -70,16 +73,17 @@ export function AuthLayout({
             </div>
             <div>
               <span className="text-sm font-bold tracking-tight text-foreground">
-                {isProductPresentation ? 'NSTACK SOFTECH' : 'EnterpriseCore'}
+                {isProductPresentation ? 'NSTACK SOFTECH' : t('Enterprise Core')}
               </span>
               <span className="block text-[10px] text-muted-foreground font-mono">
-                {isProductPresentation ? 'Operations Workspace' : 'Admin Foundation'}
+                {isProductPresentation ? t('Operations Workspace') : t('Admin Platform')}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {!isProductPresentation && <BrandSelector />}
+            <LanguageSwitcher />
             <ThemeToggle />
           </div>
         </div>
@@ -100,12 +104,12 @@ export function AuthLayout({
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-border pt-4 text-[11px] text-muted-foreground">
           <span>
             &copy; {new Date().getFullYear()}{' '}
-            {isProductPresentation ? 'NSTACK SOFTECH' : 'Enterprise Admin Core'}. All rights reserved.
+            {isProductPresentation ? 'NSTACK SOFTECH' : t('Enterprise Admin Core')}. {t('All rights reserved.')}
           </span>
           <div className="flex gap-3">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Security Overview</a>
-            <a href="#" className="hover:text-foreground transition-colors">Compliance</a>
+            <a href="#" className="hover:text-foreground transition-colors">{t('Privacy Policy')}</a>
+            <a href="#" className="hover:text-foreground transition-colors">{t('Security Overview')}</a>
+            <a href="#" className="hover:text-foreground transition-colors">{t('Compliance')}</a>
           </div>
         </div>
       </div>
@@ -134,8 +138,8 @@ export function AuthLayout({
               <ShieldCheck className="size-4" />
               <span>
                 {isProductPresentation
-                  ? 'NSTACK SOFTECH · BUSINESS OPERATIONS'
-                  : 'High-Assurance Enterprise Platform'}
+                  ? t('NSTACK SOFTECH · BUSINESS OPERATIONS')
+                  : t('High-Assurance Enterprise Platform')}
               </span>
             </div>
           </div>
@@ -143,13 +147,13 @@ export function AuthLayout({
           <div className="relative z-10 max-w-lg space-y-6">
             <h2 className="text-3xl font-extrabold tracking-tight text-foreground leading-tight">
               {isProductPresentation
-                ? 'Your organization, connected.'
-                : 'Modular, Secure & Scalable Admin Foundation.'}
+                ? t('Your organization, connected.')
+                : t('Modular, Secure & Scalable Admin Foundation.')}
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               {isProductPresentation
-                ? 'Bring your people, teams, and everyday operations together in one clear workspace.'
-                : 'Standardized authentication, dynamic authorization rules, and zero-trust session management engineered for enterprise CMS, ERP, CRM, and HRMS applications.'}
+                ? t('Bring your people, teams, and everyday operations together in one clear workspace.')
+                : t('Standardized authentication, dynamic authorization rules, and zero-trust session management engineered for enterprise CMS, ERP, CRM, and HRMS applications.')}
             </p>
 
             <ul className="space-y-3 pt-2">
@@ -158,7 +162,7 @@ export function AuthLayout({
                   <div className="flex size-4 items-center justify-center rounded-full bg-primary/20 text-primary shrink-0">
                     <Check className="size-2.5 stroke-[3]" />
                   </div>
-                  <span>{feature}</span>
+                  <span>{t(feature)}</span>
                 </li>
               ))}
             </ul>

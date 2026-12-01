@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Users,
@@ -195,6 +196,7 @@ function ShowcaseApp({
 }: {
   onNavigateToWorkspace: () => void;
 }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("auth");
   const [tableData, setTableData] = useState<UserRecord[]>(MOCK_USERS);
   const [isLoading] = useState(false);
@@ -422,22 +424,22 @@ function ShowcaseApp({
         {/* Navigation Breadcrumbs */}
         <Breadcrumbs
           items={[
-            { label: "Common UI", href: "#" },
-            { label: "Reusable Components", href: "#" },
-            { label: "Overlay & Interaction" },
+            { label: t("Common UI"), href: "#" },
+            { label: t("Reusable Components"), href: "#" },
+            { label: t("Overlay & Interaction") },
           ]}
         />
 
         {/* Standard Page Header */}
         <PageHeader
-          title="Common UI: Overlay & Interaction"
-          description="Modal dialogs, destructive confirmation alerts, side-panel drawers, context dropdown menus, popovers, and quick command palettes."
+          title={t("Common UI: Overlay & Interaction")}
+          description={t("Modal dialogs, destructive confirmation alerts, side-panel drawers, context dropdown menus, popovers, and quick command palettes.")}
           badge={
             <Badge
               variant="outline"
               className="border-primary/40 text-primary font-medium"
             >
-              7 Overlay Primitives
+              {t("7 Overlay Primitives")}
             </Badge>
           }
           actions={
@@ -449,7 +451,7 @@ function ShowcaseApp({
                 className="gap-1.5"
               >
                 <Command className="size-3.5" />
-                <span>Command Menu</span>
+                <span>{t("Command Menu")}</span>
                 <kbd className="hidden sm:inline rounded bg-muted px-1 font-mono text-[10px]">
                   Ctrl+K
                 </kbd>
@@ -471,62 +473,62 @@ function ShowcaseApp({
           tabs={[
             {
               id: "overlay-interaction",
-              label: "Overlay & Interaction Suite",
+              label: t("Overlay & Interaction Suite"),
               icon: Sparkles,
               badge: 7,
             },
             {
               id: "form-components",
-              label: "Form Components",
+              label: t("Form Components"),
               icon: FileEdit,
               badge: 14,
             },
             {
               id: "data-table",
-              label: "Data Display & Listing",
+              label: t("Data Display & Listing"),
               icon: FileSpreadsheet,
               badge: tableData.length,
             },
-            { id: "badges-avatars", label: "Badges & Avatars", icon: Users },
+            { id: "badges-avatars", label: t("Badges & Avatars"), icon: Users },
             {
               id: "feedback-status",
-              label: "Feedback & Status",
+              label: t("Feedback & Status"),
               icon: Bell,
               badge: 8,
             },
             {
               id: "navigation-layout",
-              label: "Navigation & Layout",
+              label: t("Navigation & Layout"),
               icon: Layers,
               badge: 9,
             },
             {
               id: "state-management",
-              label: "State & Data Handling",
+              label: t("State & Data Handling"),
               icon: Database,
               badge: 11,
             },
             {
               id: "api-integration",
-              label: "API Integration Standards",
+              label: t("API Integration Standards"),
               icon: Globe,
               badge: 15,
             },
             {
               id: "auth",
-              label: "Authentication",
+              label: t("Authentication"),
               icon: KeyRound,
               badge: 11,
             },
             {
               id: "authorization",
-              label: "Authorization",
+              label: t("Authorization"),
               icon: ShieldAlert,
               badge: 10,
             },
             {
               id: "business-modules",
-              label: "Shared Business Modules",
+              label: t("Shared Business Modules"),
               icon: LayoutDashboard,
               badge: 12,
             },
@@ -543,8 +545,8 @@ function ShowcaseApp({
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {/* 1. Modal Card */}
               <WidgetCard
-                title="Modal Dialog"
-                subtitle="Popup window with configurable sizes, headers, and footers"
+                title={t("Modal Dialog")}
+                subtitle={t("Popup window with configurable sizes, headers, and footers")}
               >
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
@@ -560,7 +562,7 @@ function ShowcaseApp({
                       className="gap-1.5"
                     >
                       <ExternalLink className="size-3.5" />
-                      <span>Open Form Modal</span>
+                      <span>{t("Open Form Modal")}</span>
                     </Button>
                   </div>
                 </div>
@@ -568,8 +570,8 @@ function ShowcaseApp({
 
               {/* 2. Confirmation Dialog Card */}
               <WidgetCard
-                title="Confirmation Dialog"
-                subtitle="Alert dialog preventing accidental data loss or destructive actions"
+                title={t("Confirmation Dialog")}
+                subtitle={t("Alert dialog preventing accidental data loss or destructive actions")}
               >
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
@@ -585,7 +587,7 @@ function ShowcaseApp({
                       className="gap-1.5"
                     >
                       <Trash2 className="size-3.5" />
-                      <span>Delete Record Flow</span>
+                      <span>{t("Delete Record Flow")}</span>
                     </Button>
                   </div>
                 </div>
@@ -593,8 +595,8 @@ function ShowcaseApp({
 
               {/* 3. Drawer Card */}
               <WidgetCard
-                title="Drawer Side Panel"
-                subtitle="Slide-out panel for record editing, audit histories, or details inspection"
+                title={t("Drawer Side Panel")}
+                subtitle={t("Slide-out panel for record editing, audit histories, or details inspection")}
               >
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
@@ -611,7 +613,7 @@ function ShowcaseApp({
                       className="gap-1.5"
                     >
                       <SlidersHorizontal className="size-3.5" />
-                      <span>Open Right Drawer</span>
+                      <span>{t("Open Right Drawer")}</span>
                     </Button>
                   </div>
                 </div>
@@ -619,8 +621,8 @@ function ShowcaseApp({
 
               {/* 4. Dropdown Menu, Popover & Tooltip Card */}
               <WidgetCard
-                title="Dropdowns, Popovers & Tooltips"
-                subtitle="Floating contextual overlays with keyboard support"
+                title={t("Dropdowns, Popovers & Tooltips")}
+                subtitle={t("Floating contextual overlays with keyboard support")}
               >
                 <div className="space-y-4">
                   <p className="text-sm text-muted-foreground">
@@ -633,7 +635,7 @@ function ShowcaseApp({
                     <AppDropdownMenu
                       trigger={
                         <Button variant="outline" size="sm">
-                          <span>Action Menu</span>
+                          <span>{t("Action Menu")}</span>
                         </Button>
                       }
                       groups={[
@@ -675,12 +677,12 @@ function ShowcaseApp({
 
                     {/* AppPopover */}
                     <AppPopover
-                      title="Quick Settings"
-                      description="Adjust notification and audit preferences"
+                      title={t("Quick Settings")}
+                      description={t("Adjust notification and audit preferences")}
                       trigger={
                         <Button variant="outline" size="sm" className="gap-1.5">
                           <Settings className="size-3.5" />
-                          <span>Popover</span>
+                          <span>{t("Popover")}</span>
                         </Button>
                       }
                     >
@@ -699,8 +701,8 @@ function ShowcaseApp({
                     </AppPopover>
 
                     {/* Tooltip */}
-                    <AppTooltip content="Contextual helper tooltip" side="top">
-                      <Button variant="ghost" size="icon-sm" aria-label="Help">
+                    <AppTooltip content={t("Contextual helper tooltip")} side="top">
+                      <Button variant="ghost" size="icon-sm" aria-label={t("Help")}>
                         <HelpCircle className="size-4 text-muted-foreground" />
                       </Button>
                     </AppTooltip>
@@ -711,8 +713,8 @@ function ShowcaseApp({
 
             {/* Command Palette Card */}
             <WidgetCard
-              title="Command Menu Palette"
-              subtitle="Quick search and keyboard-first navigation for enterprise applications"
+              title={t("Command Menu Palette")}
+              subtitle={t("Quick search and keyboard-first navigation for enterprise applications")}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -737,7 +739,7 @@ function ShowcaseApp({
                   className="gap-1.5 shrink-0"
                 >
                   <Command className="size-4" />
-                  <span>Open Command Palette</span>
+                  <span>{t("Open Command Palette")}</span>
                 </Button>
               </div>
             </WidgetCard>
@@ -748,8 +750,8 @@ function ShowcaseApp({
         <Modal
           open={isModalOpen}
           onOpenChange={setIsModalOpen}
-          title="Create New Enterprise User"
-          description="Provision a new member profile and assign access credentials."
+          title={t("Create New Enterprise User")}
+          description={t("Provision a new member profile and assign access credentials.")}
           size="lg"
           footer={
             <div className="flex gap-2 justify-end">
@@ -758,7 +760,7 @@ function ShowcaseApp({
                 size="sm"
                 onClick={() => setIsModalOpen(false)}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 size="sm"
@@ -767,25 +769,25 @@ function ShowcaseApp({
                   showNotification("User profile created successfully");
                 }}
               >
-                Confirm Creation
+                {t("Confirm Creation")}
               </Button>
             </div>
           }
         >
           <div className="space-y-4 py-2">
             <TextInput
-              label="Full Name"
+              label={t("Full Name")}
               placeholder="e.g. Ellen Ripley"
               required
             />
             <TextInput
-              label="Corporate Email"
+              label={t("Corporate Email")}
               type="email"
               placeholder="ripley@weyland.com"
               required
             />
             <SelectDropdown
-              label="Assigned Department"
+              label={t("Assigned Department")}
               options={[
                 { label: "Engineering", value: "eng" },
                 { label: "Operations", value: "ops" },
@@ -800,10 +802,10 @@ function ShowcaseApp({
           open={isConfirmOpen}
           onOpenChange={setIsConfirmOpen}
           variant="destructive"
-          title="Delete Record Permanently?"
-          description="This action cannot be undone. All active sessions, linked files, and directory entries will be purged from the cluster immediately."
-          confirmText="Yes, Delete Permanently"
-          cancelText="No, Keep Record"
+          title={t("Delete Record Permanently?")}
+          description={t("This action cannot be undone. All active sessions, linked files, and directory entries will be purged from the cluster immediately.")}
+          confirmText={t("Yes, Delete Permanently")}
+          cancelText={t("No, Keep Record")}
           isConfirming={isDeleting}
           onConfirm={handleDeleteConfirm}
         />
@@ -812,8 +814,8 @@ function ShowcaseApp({
         <Drawer
           open={isDrawerOpen}
           onOpenChange={setIsDrawerOpen}
-          title="Record Audit & Properties"
-          description="Detailed metadata inspector for USR-001"
+          title={t("Record Audit & Properties")}
+          description={t("Detailed metadata inspector for USR-001")}
           size="md"
           footer={
             <div className="flex justify-between w-full">
@@ -822,10 +824,10 @@ function ShowcaseApp({
                 size="sm"
                 onClick={() => setIsDrawerOpen(false)}
               >
-                Close
+                {t("Close")}
               </Button>
               <Button size="sm" onClick={() => setIsDrawerOpen(false)}>
-                Save Changes
+                {t("Save Changes")}
               </Button>
             </div>
           }
@@ -847,11 +849,11 @@ function ShowcaseApp({
             </div>
 
             <TextInput
-              label="Assigned Security Tier"
+              label={t("Assigned Security Tier")}
               defaultValue="Enterprise Admin Root"
             />
             <TextareaField
-              label="Audit Justification"
+              label={t("Audit Justification")}
               rows={3}
               placeholder="Record reason for modification..."
             />

@@ -20,8 +20,10 @@ import { ThemeToggle } from '@/theme/ThemeToggle';
 import { BrandSelector } from '@/theme/BrandSelector';
 import { DensityToggle } from '@/theme/DensityToggle';
 import { SkipToContent } from '@/components/shared/SkipToContent';
+import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher';
 import { cn } from '@/lib/utils';
 import type { ModuleNavigationGroup } from '@/modules/moduleTypes';
+import { useTranslation } from 'react-i18next';
 
 export interface NavItem {
   id: string;
@@ -53,41 +55,42 @@ export function AdminLayout({
 }: AdminLayoutProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { t } = useTranslation();
 
   const defaultNavItems: { section: string; items: NavItem[] }[] = [
     {
-      section: 'Overview',
+      section: t('Overview'),
       items: [
-        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { id: 'analytics', label: 'Analytics', icon: Activity, badge: 'Live' },
+        { id: 'dashboard', label: t('Dashboard'), icon: LayoutDashboard },
+        { id: 'analytics', label: t('Analytics'), icon: Activity, badge: t('Live') },
       ],
     },
     {
-      section: 'Core Modules',
+      section: t('Core Modules'),
       items: [
-        { id: 'users', label: 'User Directory', icon: Users, badge: 24 },
-        { id: 'organizations', label: 'Organizations', icon: Building2 },
-        { id: 'files', label: 'File Repository', icon: FileText },
+        { id: 'users', label: t('User Directory'), icon: Users, badge: 24 },
+        { id: 'organizations', label: t('Organizations'), icon: Building2 },
+        { id: 'files', label: t('File Repository'), icon: FileText },
       ],
     },
     {
-      section: 'System',
+      section: t('System'),
       items: [
-        { id: 'permissions', label: 'Access Control', icon: ShieldCheck },
-        { id: 'settings', label: 'Configuration', icon: Settings },
+        { id: 'permissions', label: t('Access Control'), icon: ShieldCheck },
+        { id: 'settings', label: t('Configuration'), icon: Settings },
       ],
     },
   ];
   const workspaceNavItems = workspaceNavigation.map((group) => ({
-    section: group.section,
-    items: group.items.map((item) => ({ ...item })),
+    section: t(group.section),
+    items: group.items.map((item) => ({ ...item, label: t(item.label) })),
   }));
   const systemNavigation = workspaceNavItems.find(
-    (group) => group.section === 'System',
+    (group) => group.section === t('System'),
   );
   const showcaseNavigationItem: NavItem = {
     id: 'showcase',
-    label: 'Configuration Showcase',
+    label: t('Configuration Showcase'),
     icon: Layers,
     badge: 'Core',
   };
@@ -109,7 +112,7 @@ export function AdminLayout({
     .toUpperCase();
   const userRoleLabel =
     currentUser?.role === 'super_admin'
-      ? 'Administrator'
+      ? t('Administrator')
       : currentUser?.role
           ?.split('_')
           .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -158,10 +161,10 @@ export function AdminLayout({
             {!collapsed && (
               <div className="flex flex-col overflow-hidden">
                 <span className="truncate text-sm font-semibold tracking-tight text-foreground">
-                  {navigationMode === 'workspace' ? 'NSTACK SOFTECH' : 'Enterprise Core'}
+                  {navigationMode === 'workspace' ? 'NSTACK SOFTECH' : t('Enterprise Core')}
                 </span>
                 <span className="truncate text-[11px] text-muted-foreground">
-                  {navigationMode === 'workspace' ? 'Operations Workspace' : 'Admin Platform'}
+                  {navigationMode === 'workspace' ? t('Operations Workspace') : t('Admin Platform')}
                 </span>
               </div>
             )}
@@ -171,7 +174,7 @@ export function AdminLayout({
             type="button"
             onClick={() => setMobileOpen(false)}
             className="flex size-8 items-center justify-center rounded-md hover:bg-sidebar-accent lg:hidden"
-            aria-label="Close menu"
+            aria-label={t('Close menu')}
           >
             <X className="size-5" />
           </button>
@@ -180,7 +183,7 @@ export function AdminLayout({
         {/* Sidebar Navigation */}
         <nav
           className="flex-1 space-y-6 overflow-y-auto px-3 py-4"
-          aria-label="Sidebar Navigation"
+          aria-label={t('Sidebar Navigation')}
         >
           {navItems.map((group) => (
             <div key={group.section} className="space-y-1">
@@ -240,23 +243,23 @@ export function AdminLayout({
             <div className="mb-2 rounded-lg border border-sidebar-border bg-sidebar-accent/50 px-3 py-2.5">
               <div className="flex items-center gap-2">
                 <span className="size-2 rounded-full bg-emerald-500" />
-                <span className="text-xs font-medium text-sidebar-foreground">Main workspace</span>
+                <span className="text-xs font-medium text-sidebar-foreground">{t('Main workspace')}</span>
               </div>
-              <p className="mt-1 pl-4 text-[10px] text-muted-foreground">All systems operational</p>
+              <p className="mt-1 pl-4 text-[10px] text-muted-foreground">{t('All systems operational')}</p>
             </div>
           )}
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
             className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
           >
             {collapsed ? (
               <ChevronRight className="size-4" />
             ) : (
               <>
                 <ChevronLeft className="size-4" />
-                <span>Collapse sidebar</span>
+                <span>{t('Collapse sidebar')}</span>
               </>
             )}
           </button>
@@ -275,7 +278,7 @@ export function AdminLayout({
               type="button"
               onClick={() => setMobileOpen(true)}
               className="flex size-9 items-center justify-center rounded-lg border border-border lg:hidden"
-              aria-label="Open sidebar"
+              aria-label={t('Open sidebar')}
             >
               <Menu className="size-5" />
             </button>
@@ -287,10 +290,10 @@ export function AdminLayout({
                 type="search"
                 placeholder={
                   navigationMode === 'workspace'
-                    ? 'Search people, teams, activity...'
-                    : 'Search resources, records (Ctrl+K)...'
+                    ? t('Search people, teams, activity...')
+                    : t('Search resources, records (Ctrl+K)...')
                 }
-                aria-label={navigationMode === 'workspace' ? 'Search workspace' : 'Search resources'}
+                aria-label={navigationMode === 'workspace' ? t('Search workspace') : t('Search resources')}
                 className="h-9 w-full rounded-lg border border-input bg-muted/30 pr-3 pl-9 text-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
               />
             </div>
@@ -304,13 +307,14 @@ export function AdminLayout({
                 <BrandSelector className="hidden md:inline-flex" />
               </>
             )}
+            <LanguageSwitcher />
             <ThemeToggle />
 
             {/* Notification Bell */}
             <button
               type="button"
               className="relative flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              aria-label="View notifications"
+              aria-label={t('View notifications')}
             >
               <Bell className="size-4 text-foreground" />
               <span className="absolute top-2 right-2 size-2 rounded-full bg-destructive ring-2 ring-background" />
@@ -335,8 +339,8 @@ export function AdminLayout({
                 type="button"
                 onClick={onLogout}
                 className="flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                aria-label="Sign out"
-                title="Sign out"
+                aria-label={t('Sign out')}
+                title={t('Sign out')}
               >
                 <LogOut className="size-4" />
               </button>

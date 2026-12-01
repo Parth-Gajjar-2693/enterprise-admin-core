@@ -14,6 +14,7 @@ import {
 import { Spinner } from '@/components/feedback/Spinner';
 import { AlertTriangle, Info, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export type ConfirmVariant = 'destructive' | 'default' | 'warning';
 
@@ -46,6 +47,7 @@ export function ConfirmDialog({
   isConfirming = false,
   className,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   const isDestructive = variant === 'destructive';
   const isWarning = variant === 'warning';
 
@@ -84,7 +86,7 @@ export function ConfirmDialog({
             onClick={onCancel}
             disabled={isConfirming}
           >
-            {cancelText}
+            {t(cancelText)}
           </AlertDialogCancel>
 
           <AlertDialogAction
@@ -101,10 +103,10 @@ export function ConfirmDialog({
             {isConfirming ? (
               <>
                 <Spinner size="xs" />
-                <span>Processing...</span>
+                <span>{t('Processing...')}</span>
               </>
             ) : (
-              confirmText
+              t(confirmText)
             )}
           </AlertDialogAction>
         </AlertDialogFooter>
