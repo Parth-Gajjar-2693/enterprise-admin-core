@@ -18,25 +18,10 @@ export interface UserState {
 }
 
 const initialState: UserState = {
-  currentUser: {
-    id: 'USR-ADMIN-01',
-    name: 'Sarah Connor',
-    email: 'sarah.connor@cyberdyne.com',
-    department: 'Engineering',
-    role: 'super_admin',
-    permissions: [
-      'users:read',
-      'users:create',
-      'users:update',
-      'users:delete',
-      'roles:manage',
-      'settings:update',
-      'reports:export',
-    ],
-  },
-  isAuthenticated: true,
-  activeCompanyId: 'CMP-001',
-  activeBranchId: 'BR-MAIN',
+  currentUser: null,
+  isAuthenticated: false,
+  activeCompanyId: null,
+  activeBranchId: null,
 };
 
 export const userSlice = createSlice({

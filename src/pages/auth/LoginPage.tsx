@@ -3,57 +3,82 @@ import { Mail, Lock, LogIn, ArrowRight } from 'lucide-react';
 import { AppForm } from '@/forms/core/AppForm';
 import { FTextInput, FCheckboxField } from '@/forms/core/FormControllers';
 import { loginSchema, type LoginFormValues } from '@/forms/schemas/common.schemas';
-import { useLoginMutation } from '@/services/api/endpoints/authApi';
+import { tokenManager } from '@/services/api/tokenManager';
+import { useAppDispatch } from '@/store/hooks';
+import { setCurrentUser } from '@/store/slices/userSlice';
+import type { UserProfile } from '@/store/slices/userSlice';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/feedback/Alert';
 import { notify } from '@/components/feedback/Toast';
 
+const DEMO_ADMIN = {
+  email: 'admin@nstacksoftech.com',
+  password: 'Nstack@123',
+  user: {
+    id: 'USR-ADMIN-01',
+    name: 'Nstack Admin',
+    email: 'admin@nstacksoftech.com',
+    department: 'Operations',
+    role: 'super_admin',
+    permissions: ['*'],
+  } satisfies UserProfile,
+};
+
 export interface LoginPageProps {
+  presentation?: 'core' | 'product';
   onSuccess?: () => void;
   onNavigateToForgot?: () => void;
   onRequireTwoFactor?: (twoFactorToken: string) => void;
 }
 
 export function LoginPage({
+  presentation = 'core',
   onSuccess,
   onNavigateToForgot,
-  onRequireTwoFactor,
 }: LoginPageProps) {
-  const [login, { isLoading }] = useLoginMutation();
+  const dispatch = useAppDispatch();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = async (values: LoginFormValues) => {
+  const handleSubmit = (values: LoginFormValues) => {
     setErrorMessage(null);
-    try {
-      const response = await login(values).unwrap();
-
-      if (response.requiresTwoFactor && response.twoFactorToken) {
-        notify.info('Two-Factor Authentication Required', {
-          description: 'Please enter your authenticator OTP code.',
-        });
-        onRequireTwoFactor?.(response.twoFactorToken);
-        return;
-      }
-
-      notify.success('Signed in successfully', {
-        description: `Welcome back, ${response.user.name}!`,
-      });
-      onSuccess?.();
-    } catch (err: unknown) {
-      const error = err as { data?: { message?: string }; message?: string };
-      const msg =
-        error?.data?.message || error?.message || 'Invalid email or password. Please verify your credentials.';
-      setErrorMessage(msg);
+    if (
+      values.email.trim().toLowerCase() !== DEMO_ADMIN.email ||
+      values.password !== DEMO_ADMIN.password
+    ) {
+      setErrorMessage('Invalid email or password. Please verify your demo credentials.');
+      return;
     }
+
+    tokenManager.setTokens('demo-admin-access-token', undefined, values.rememberMe ?? false);
+    dispatch(setCurrentUser(DEMO_ADMIN.user));
+    notify.success('Signed in successfully', {
+      description: `Welcome back, ${DEMO_ADMIN.user.name}!`,
+    });
+    onSuccess?.();
   };
 
   return (
     <AuthLayout
-      title="Sign in to your account"
-      subtitle="Enter your corporate credentials to access the administrative dashboard."
+      presentation={presentation}
+      title={presentation === 'product' ? 'Welcome back' : 'Sign in to your account'}
+      subtitle={
+        presentation === 'product'
+          ? 'Sign in to your NSTACK SOFTECH operations workspace.'
+          : 'Enter your corporate credentials to access the administrative dashboard.'
+      }
     >
       <div className="space-y-6">
+        <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-xs">
+          <p className="font-semibold text-foreground">Demo administrator account</p>
+          <p className="mt-1 text-muted-foreground">
+            Email: <span className="font-mono text-foreground">{DEMO_ADMIN.email}</span>
+          </p>
+          <p className="text-muted-foreground">
+            Password: <span className="font-mono text-foreground">{DEMO_ADMIN.password}</span>
+          </p>
+        </div>
+
         {errorMessage && (
           <Alert variant="destructive" title="Authentication Failed">
             {errorMessage}
@@ -63,8 +88,8 @@ export function LoginPage({
         <AppForm<LoginFormValues>
           schema={loginSchema}
           defaultValues={{
-            email: 'sarah.connor@cyberdyne.com',
-            password: 'Password@123',
+            email: DEMO_ADMIN.email,
+            password: DEMO_ADMIN.password,
             rememberMe: true,
           }}
           onSubmit={handleSubmit}
@@ -112,12 +137,15 @@ export function LoginPage({
           <div className="pt-2">
             <Button
               type="submit"
-              disabled={isLoading}
-              className="w-full justify-center gap-2"
+              className={
+                presentation === 'product'
+                  ? 'w-full justify-center gap-2 bg-indigo-600 text-white hover:bg-indigo-700'
+                  : 'w-full justify-center gap-2'
+              }
               size="default"
             >
               <LogIn className="size-4" />
-              <span>{isLoading ? 'Verifying Credentials...' : 'Sign In'}</span>
+              <span>Sign In</span>
             </Button>
           </div>
         </AppForm>

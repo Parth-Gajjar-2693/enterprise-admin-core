@@ -14,6 +14,14 @@ import {
   ShieldCheck,
   Activity,
   Layers,
+  BriefcaseBusiness,
+  CircleUserRound,
+  FileClock,
+  KeyRound,
+  LogOut,
+  MapPin,
+  Network,
+  Shield,
 } from 'lucide-react';
 import { ThemeToggle } from '@/theme/ThemeToggle';
 import { BrandSelector } from '@/theme/BrandSelector';
@@ -34,17 +42,62 @@ export interface AdminLayoutProps {
   children: React.ReactNode;
   activeNavId?: string;
   onNavigate?: (id: string) => void;
+  navigationMode?: 'default' | 'workspace';
+  currentUser?: { name: string; role?: string };
+  onLogout?: () => void;
 }
+
+const WORKSPACE_NAV_ITEMS: { section: string; items: NavItem[] }[] = [
+  {
+    section: 'Overview',
+    items: [{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard }],
+  },
+  {
+    section: 'Organization',
+    items: [
+      { id: 'users', label: 'User Management', icon: Users },
+      { id: 'companies', label: 'Companies', icon: Building2 },
+      { id: 'departments', label: 'Departments', icon: Network },
+      { id: 'branches', label: 'Branches', icon: MapPin },
+    ],
+  },
+  {
+    section: 'Access Control',
+    items: [
+      { id: 'roles', label: 'Roles', icon: Shield },
+      { id: 'permissions', label: 'Permissions', icon: KeyRound },
+    ],
+  },
+  {
+    section: 'Operations',
+    items: [
+      { id: 'notifications', label: 'Notifications', icon: Bell },
+      { id: 'activity-logs', label: 'Activity Logs', icon: FileClock },
+      { id: 'profile', label: 'My Profile', icon: CircleUserRound },
+    ],
+  },
+  {
+    section: 'System',
+    items: [
+      { id: 'company-settings', label: 'Company Settings', icon: BriefcaseBusiness },
+      { id: 'general-settings', label: 'General Settings', icon: Settings },
+      { id: 'showcase', label: 'Configuration Showcase', icon: Layers, badge: 'Core' },
+    ],
+  },
+];
 
 export function AdminLayout({
   children,
   activeNavId = 'dashboard',
   onNavigate,
+  navigationMode = 'default',
+  currentUser,
+  onLogout,
 }: AdminLayoutProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navItems: { section: string; items: NavItem[] }[] = [
+  const defaultNavItems: { section: string; items: NavItem[] }[] = [
     {
       section: 'Overview',
       items: [
@@ -68,6 +121,21 @@ export function AdminLayout({
       ],
     },
   ];
+  const navItems =
+    navigationMode === 'workspace' ? WORKSPACE_NAV_ITEMS : defaultNavItems;
+  const userInitials = currentUser?.name
+    .split(' ')
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+  const userRoleLabel =
+    currentUser?.role === 'super_admin'
+      ? 'Administrator'
+      : currentUser?.role
+          ?.split('_')
+          .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+          .join(' ');
 
   return (
     <div className="relative flex min-h-screen w-full bg-background text-foreground antialiased">
@@ -95,16 +163,27 @@ export function AdminLayout({
         {/* Sidebar Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-              <Layers className="size-5" />
+            <div
+              className={cn(
+                'flex size-9 shrink-0 items-center justify-center rounded-lg text-primary-foreground shadow-xs',
+                navigationMode === 'workspace'
+                  ? 'bg-gradient-to-br from-indigo-500 to-blue-700'
+                  : 'bg-primary'
+              )}
+            >
+              {navigationMode === 'workspace' ? (
+                <span className="text-sm font-bold tracking-tight">N</span>
+              ) : (
+                <Layers className="size-5" />
+              )}
             </div>
             {!collapsed && (
               <div className="flex flex-col overflow-hidden">
                 <span className="truncate text-sm font-semibold tracking-tight text-foreground">
-                  Enterprise Core
+                  {navigationMode === 'workspace' ? 'NSTACK SOFTECH' : 'Enterprise Core'}
                 </span>
                 <span className="truncate text-[11px] text-muted-foreground">
-                  Admin Platform
+                  {navigationMode === 'workspace' ? 'Operations Workspace' : 'Admin Platform'}
                 </span>
               </div>
             )}
@@ -179,6 +258,15 @@ export function AdminLayout({
 
         {/* Sidebar Footer / Collapse Toggle */}
         <div className="hidden border-t border-sidebar-border p-3 lg:block">
+          {navigationMode === 'workspace' && !collapsed && (
+            <div className="mb-2 rounded-lg border border-sidebar-border bg-sidebar-accent/50 px-3 py-2.5">
+              <div className="flex items-center gap-2">
+                <span className="size-2 rounded-full bg-emerald-500" />
+                <span className="text-xs font-medium text-sidebar-foreground">Main workspace</span>
+              </div>
+              <p className="mt-1 pl-4 text-[10px] text-muted-foreground">All systems operational</p>
+            </div>
+          )}
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
@@ -219,8 +307,12 @@ export function AdminLayout({
               <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
-                placeholder="Search resources, records (Ctrl+K)..."
-                aria-label="Search resources"
+                placeholder={
+                  navigationMode === 'workspace'
+                    ? 'Search people, teams, activity...'
+                    : 'Search resources, records (Ctrl+K)...'
+                }
+                aria-label={navigationMode === 'workspace' ? 'Search workspace' : 'Search resources'}
                 className="h-9 w-full rounded-lg border border-input bg-muted/30 pr-3 pl-9 text-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:outline-none"
               />
             </div>
@@ -228,8 +320,12 @@ export function AdminLayout({
 
           {/* Theme & Profile Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <DensityToggle className="hidden sm:inline-flex" />
-            <BrandSelector className="hidden md:inline-flex" />
+            {navigationMode === 'default' && (
+              <>
+                <DensityToggle className="hidden sm:inline-flex" />
+                <BrandSelector className="hidden md:inline-flex" />
+              </>
+            )}
             <ThemeToggle />
 
             {/* Notification Bell */}
@@ -243,11 +339,30 @@ export function AdminLayout({
             </button>
 
             {/* User Profile Avatar */}
+            {currentUser && (
+              <div className="hidden flex-col text-right sm:flex">
+                <span className="text-xs font-medium text-foreground">{currentUser.name}</span>
+                {userRoleLabel && (
+                  <span className="text-[10px] text-muted-foreground">{userRoleLabel}</span>
+                )}
+              </div>
+            )}
             <div className="flex items-center gap-2 pl-2">
               <div className="flex size-8.5 items-center justify-center rounded-full bg-primary font-medium text-xs text-primary-foreground shadow-xs">
-                AD
+                {userInitials || 'AD'}
               </div>
             </div>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="flex size-9 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut className="size-4" />
+              </button>
+            )}
           </div>
         </header>
 

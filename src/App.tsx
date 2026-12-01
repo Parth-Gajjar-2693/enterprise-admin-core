@@ -101,6 +101,15 @@ import { ApiIntegrationShowcase } from "@/components/showcase/ApiIntegrationShow
 import { AuthShowcase } from "@/components/showcase/AuthShowcase";
 import { AuthorizationShowcase } from "@/components/showcase/AuthorizationShowcase";
 import { BusinessModulesShowcase } from "@/components/showcase/BusinessModulesShowcase";
+import type { BusinessModuleId } from "@/components/showcase/BusinessModulesShowcase";
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  logoutUser,
+  selectCurrentUser,
+  selectIsAuthenticated,
+} from "@/store/slices/userSlice";
+import { tokenManager } from "@/services/api/tokenManager";
 
 interface UserRecord {
   id: string;
@@ -175,7 +184,11 @@ const FILTER_FIELDS: FilterField[] = [
   },
 ];
 
-export default function App() {
+function ShowcaseApp({
+  onNavigateToWorkspace,
+}: {
+  onNavigateToWorkspace: () => void;
+}) {
   const [activeTab, setActiveTab] = useState("auth");
   const [tableData, setTableData] = useState<UserRecord[]>(MOCK_USERS);
   const [isLoading] = useState(false);
@@ -393,7 +406,12 @@ export default function App() {
   ];
 
   return (
-    <AdminLayout activeNavId="settings">
+    <AdminLayout
+      activeNavId="settings"
+      onNavigate={(id) => {
+        if (id !== "settings") onNavigateToWorkspace();
+      }}
+    >
       <PageShell maxWidth="xl">
         {/* Navigation Breadcrumbs */}
         <Breadcrumbs
@@ -1868,6 +1886,74 @@ export default function App() {
             TAB 11: SHARED BUSINESS MODULES
             ==================================================================== */}
         {activeTab === "business-modules" && <BusinessModulesShowcase />}
+      </PageShell>
+    </AdminLayout>
+  );
+}
+
+const WORKSPACE_MODULE_BY_NAV_ID: Record<string, BusinessModuleId> = {
+  dashboard: "dashboard",
+  users: "users",
+  companies: "companies",
+  departments: "departments",
+  branches: "branches",
+  roles: "roles",
+  permissions: "permissions",
+  notifications: "notifications",
+  "activity-logs": "activity-logs",
+  profile: "profile",
+  "company-settings": "company-settings",
+  "general-settings": "general-settings",
+};
+
+export default function App() {
+  const dispatch = useAppDispatch();
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
+  const currentUser = useAppSelector(selectCurrentUser);
+  const [showConfiguration, setShowConfiguration] = useState(false);
+  const [activeModule, setActiveModule] =
+    useState<BusinessModuleId>("dashboard");
+
+  if (!isAuthenticated || !currentUser) {
+    return <LoginPage presentation="product" />;
+  }
+
+  if (showConfiguration) {
+    return (
+      <ShowcaseApp onNavigateToWorkspace={() => setShowConfiguration(false)} />
+    );
+  }
+
+  const handleLogout = () => {
+    tokenManager.clearTokens();
+    dispatch(logoutUser());
+    setShowConfiguration(false);
+    setActiveModule("dashboard");
+  };
+
+  return (
+    <AdminLayout
+      navigationMode="workspace"
+      activeNavId={activeModule}
+      currentUser={currentUser}
+      onLogout={handleLogout}
+      onNavigate={(id) => {
+        if (id === "showcase") {
+          setShowConfiguration(true);
+          return;
+        }
+
+        const module = WORKSPACE_MODULE_BY_NAV_ID[id];
+        if (module) setActiveModule(module);
+      }}
+    >
+      <PageShell maxWidth="xl">
+        <BusinessModulesShowcase
+          activeModule={activeModule}
+          onActiveModuleChange={setActiveModule}
+          presentation="workspace"
+          userName={currentUser.name}
+        />
       </PageShell>
     </AdminLayout>
   );

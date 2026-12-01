@@ -1,6 +1,19 @@
-# React + TypeScript + Vite
+# NSTACK SOFTECH Admin Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Admin demo
+
+The application opens on the NSTACK SOFTECH demo administrator sign-in. Use these UI-only credentials:
+
+- Email: `admin@nstacksoftech.com`
+- Password: `Nstack@123`
+
+After signing in, use the branded workspace sidebar to explore the business modules. Select **Configuration Showcase** to open the reusable core-template showcase. The workspace uses local sample data and does not require an API.
+
+Users, companies, departments, branches, roles, permissions, and notifications support create, edit, and delete actions in the demo. These changes remain in client-side state and reset when the page is reloaded. System roles, the signed-in administrator, and the primary company are protected from deletion.
+
+Start the development server with `npm run dev`.
+
+Built with React, TypeScript, and Vite.
 
 Currently, two official plugins are available:
 
